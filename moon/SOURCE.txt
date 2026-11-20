@@ -1,0 +1,36 @@
+Moon phase images: NASA's Scientific Visualization Studio, 'Moon Phase and Libration, 2025'
+Dataset page: https://svs.gsfc.nasa.gov/5415
+Credit: NASA's Scientific Visualization Studio (public domain NASA imagery). Cropped to square, resized to 256x256.
+Crop box (left,top,right,bottom) on 1920x1080 frames: (500, 81, 1418, 999)
+
+file, frame URL, moon age (days) from mooninfo_2025.json
+age-00.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2100.tif  0.002
+age-01.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2124.tif  1.002
+age-02.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2148.tif  2.002
+age-03.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2172.tif  3.002
+age-04.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2196.tif  4.002
+age-05.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2220.tif  5.002
+age-06.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2244.tif  6.002
+age-07.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2268.tif  7.002
+age-08.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2292.tif  8.002
+age-09.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2316.tif  9.002
+age-10.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2340.tif  10.002
+age-11.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2364.tif  11.002
+age-12.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2388.tif  12.002
+age-13.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2412.tif  13.002
+age-14.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2436.tif  14.002
+age-15.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2460.tif  15.002
+age-16.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2484.tif  16.002
+age-17.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2508.tif  17.002
+age-18.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2532.tif  18.002
+age-19.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2556.tif  19.002
+age-20.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2580.tif  20.002
+age-21.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2604.tif  21.002
+age-22.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2628.tif  22.002
+age-23.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2652.tif  23.002
+age-24.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2676.tif  24.002
+age-25.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2700.tif  25.002
+age-26.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2724.tif  26.002
+age-27.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2748.tif  27.002
+age-28.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2772.tif  28.002
+age-29.jpg  https://svs.gsfc.nasa.gov/vis/a000000/a005400/a005415/frames/1920x1080_16x9_30p/plain/moon.2796.tif  29.002
