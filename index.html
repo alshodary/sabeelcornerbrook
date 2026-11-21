@@ -82,16 +82,6 @@ button { font: inherit; color: inherit; }
 .jdth.on, .jdtb.on { opacity: 1; } .jdth.off, .jdtb.off { transition: opacity .6s ease-out .45s; }   
 
 /* ---------- rules from earlier concepts that this design reuses ---------- */
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--bg); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3); padding: 8px 20px 26px; max-width: 560px; margin: 0 auto; }
-.sheet[hidden] { display: none; }
-.sheet .grab { width: 40px; height: 4px; background: var(--line); border-radius: 4px; margin: 0 auto 10px; }
-.sheet h3 { font-weight: 400; font-size: 20px; margin: 0; display: flex; justify-content: space-between; align-items: baseline; }
-.sheet h3 span { color: var(--gold); font-size: 18px; }
-.sheet table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 17px; }
-.sheet td { padding: 7px 0; border-top: 1px solid var(--line); }
-.sheet td:nth-child(2) { text-align: right; font-variant-numeric: tabular-nums; }
-.sheet td:nth-child(3) { text-align: right; color: var(--muted); font-size: 15px; }
-.sheet .close { position: absolute; right: 14px; top: 8px; border: 0; background: none; font-size: 22px; cursor: pointer; color: var(--muted); }
 
 
 .tk { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; background: #fffcf3; color: #1d140a; border-radius: 0 0 8px 8px; display: flex; flex-direction: column; overflow: hidden; transform-origin: 96% 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
@@ -626,58 +616,49 @@ body:has(#spb.on) .spb.tip { bottom: calc(132px + env(safe-area-inset-bottom)); 
   36% { clip-path: inset(var(--st) 0 var(--sb) 0); animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
   100% { clip-path: inset(0 0 0 0); } }
 @keyframes vtrecede { to { transform: scale(.94); opacity: .35; } }
-:root[data-vt="dive"]::view-transition-old(root) { transform-origin: var(--sx) var(--sy); animation: vtdiveout .75s cubic-bezier(.55, .06, .68, .19) both; }
-:root[data-vt="dive"]::view-transition-new(root) { transform-origin: var(--sx) var(--sy); animation: vtdivein 1s cubic-bezier(.23, 1, .32, 1) .14s both; }
+
+
 @keyframes vtdiveout { 60% { opacity: .9; } to { transform: scale(4.2); opacity: 0; } }
 @keyframes vtdivein { from { transform: scale(.78); opacity: 0; } 35% { opacity: 1; } }
-:root[data-vt="dive"]::view-transition-group(nextblock) { animation-duration: 1s; animation-delay: .1s; }
+
 /* morph: the page itself fades through quickly; every named piece flies to its counterpart, the prayers one after another */
-:root[data-vt="morph"]::view-transition-old(root) { animation: vtfade .32s cubic-bezier(.23, 1, .32, 1) both reverse; }
-:root[data-vt="morph"]::view-transition-new(root) { animation: vtfade .5s cubic-bezier(.23, 1, .32, 1) .12s both; }
+
 @keyframes vtfade { from { opacity: 0; } }
-:root[data-vt="morph"]::view-transition-group(*) { animation-duration: .9s; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
-:root[data-vt="morph"]::view-transition-old(*) { animation: vtfade .5s cubic-bezier(.23, 1, .32, 1) both reverse; } /* each piece keeps its old look while it travels... */
-:root[data-vt="morph"]::view-transition-new(*) { animation: vtfade .4s ease-out .5s both; } /* ...and becomes its new self as it lands */
-:root[data-vt="morph"]::view-transition-old(*), :root[data-vt="morph"]::view-transition-new(*) { height: 100%; object-fit: contain; } /* each piece keeps its proportions inside the moving box: no blown-up times mid-flight */
-:root[data-vt="morph"]::view-transition-group(daybar) { animation-duration: 1.25s; }
+
+ /* each piece keeps its old look while it travels... */ /* ...and becomes its new self as it lands */ /* each piece keeps its proportions inside the moving box: no blown-up times mid-flight */
 /* the strip stretches into the dial's shape and dissolves straight into it: one is always showing, never a gap */
-:root[data-vt="morph"]::view-transition-old(daybar) { object-fit: fill; animation: vtdbold 1.25s both; }
-:root[data-vt="morph"]::view-transition-new(daybar) { object-fit: fill; animation: vtdbnew 1.25s both; }
+
 @keyframes vtdbold { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes vtdbnew { 0%, 30% { opacity: 0; } 80%, 100% { opacity: 1; } }
 /* the prayers drift up one after another, unhurried */
-:root[data-vt="morph"]::view-transition-group(pr0) { animation-duration: 1.35s; animation-delay: 0.00s; }
-:root[data-vt="morph"]::view-transition-old(pr0) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.00s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr0) { animation: vtfade .6s ease-out 0.70s both; }
-:root[data-vt="morph"]::view-transition-group(pr1) { animation-duration: 1.35s; animation-delay: 0.09s; }
-:root[data-vt="morph"]::view-transition-old(pr1) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.09s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr1) { animation: vtfade .6s ease-out 0.79s both; }
-:root[data-vt="morph"]::view-transition-group(pr2) { animation-duration: 1.35s; animation-delay: 0.18s; }
-:root[data-vt="morph"]::view-transition-old(pr2) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.18s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr2) { animation: vtfade .6s ease-out 0.88s both; }
-:root[data-vt="morph"]::view-transition-group(pr3) { animation-duration: 1.35s; animation-delay: 0.27s; }
-:root[data-vt="morph"]::view-transition-old(pr3) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.27s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr3) { animation: vtfade .6s ease-out 0.97s both; }
-:root[data-vt="morph"]::view-transition-group(pr4) { animation-duration: 1.35s; animation-delay: 0.36s; }
-:root[data-vt="morph"]::view-transition-old(pr4) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.36s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr4) { animation: vtfade .6s ease-out 1.06s both; }
-:root[data-vt="morph"]::view-transition-group(pr5) { animation-duration: 1.35s; animation-delay: 0.45s; }
-:root[data-vt="morph"]::view-transition-old(pr5) { animation: vtfade 1.05s cubic-bezier(.45, 0, .55, 1) 0.45s both reverse; }
-:root[data-vt="morph"]::view-transition-new(pr5) { animation: vtfade .6s ease-out 1.15s both; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* flip: the whole screen turns over like the pocket card; Sky is on its back */
-:root[data-vt="flip"]::view-transition { background: #0b1230; }
-:root[data-vt="flip"]::view-transition-old(root) { animation: vtflipout .42s cubic-bezier(.55, 0, 1, .45) both; }
-:root[data-vt="flip"]::view-transition-new(root) { animation: vtflipin .55s cubic-bezier(0, .55, .45, 1) .42s both; }
+
+
 @keyframes vtflipout { to { transform: perspective(1400px) rotateY(90deg) scale(.9); } }
 @keyframes vtflipin { from { transform: perspective(1400px) rotateY(-90deg) scale(.9); } }
 /* rise: the page sinks while the sky comes up as an arc from the bottom edge, the dial's own shape, like dawn */
-:root[data-vt="rise"]::view-transition-old(root) { animation: vtsink 1.05s cubic-bezier(.77, 0, .175, 1) both; }
-:root[data-vt="rise"]::view-transition-new(root) { animation: vtrise 1.05s cubic-bezier(.77, 0, .175, 1) both; }
+
 @keyframes vtsink { to { transform: translateY(14%) scale(.95); opacity: .25; } }
 @keyframes vtrise { from { clip-path: ellipse(110% 0% at 50% 100%); } to { clip-path: ellipse(170% 150% at 50% 100%); } }
 /* draw: the page fades to the bare sky, the gold drawing appears, then the sky fills in under it */
-:root[data-vt="draw"]::view-transition-old(root) { animation: vtfade .35s ease-out both reverse; }
-:root[data-vt="draw"]::view-transition-new(root) { animation: vtfade .45s ease-out .1s both; }
+
 #jds.mnh > :not(#jnud) { opacity: 0; }
 #jds > :not(#jnud) { transition: opacity .3s ease-out; }
 .mbd { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 46; pointer-events: none; view-transition-name: band; } /* drawn above the screens while they change */
@@ -688,20 +669,17 @@ body:has(#spb.on) .spb.tip { bottom: calc(132px + env(safe-area-inset-bottom)); 
 :root[data-vt]::view-transition-group(band), :root[data-vt]::view-transition-new(band) { animation: none; opacity: 1; } /* outranks the morph's generic late fade-in: the band is there from the first frame */
 .skc { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 45; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 5px rgba(243, 213, 147, .85)); }
 /* through: the camera dives into the strip at "now"; the band (drawn above everything) then carries that zoomed strip back out and bends it into the dial */
-:root[data-vt="through"]::view-transition-old(root) { animation: vtfade .3s ease-out both reverse; }
-:root[data-vt="through"]::view-transition-new(root) { animation: vtfade .25s ease-out .6s both; } /* behind the zoomed strip, at the peak */
-:root[data-vt="through"]::view-transition-group(daybar) { animation: none; }
-:root[data-vt="through"]::view-transition-old(daybar) { transform-origin: var(--zx) var(--zy); animation: vtinto .63s cubic-bezier(.7, 0, .2, 1) both; } /* the Zoom opening's own zoom-in */
+ /* behind the zoomed strip, at the peak */
+ /* the Zoom opening's own zoom-in */
 :root[data-vt="warp"]::view-transition-old(root) { animation: vtfade .5s ease-out both reverse; }
 :root[data-vt="warp"]::view-transition-new(root) { animation: vtfade .25s ease-out 1.15s both; }
 :root[data-vt="warp"]::view-transition-group(daybar) { animation: none; }
 :root[data-vt="warp"]::view-transition-old(daybar) { transform-origin: var(--zx) var(--zy); animation: vtinto 1.2s cubic-bezier(.7, 0, .2, 1) both; } /* keep in step with WARPIN */
 @keyframes vtinto { to { transform: scale(16, 34); } }
 /* zoom: the camera flies into the day strip at "now" until that moment's colour is the whole screen, and Sky forms out of it */
-:root[data-vt="zoom"]::view-transition-old(root) { animation: vtfade .3s ease-out both reverse; }
-:root[data-vt="zoom"]::view-transition-new(root) { animation: vtfade .55s cubic-bezier(.23, 1, .32, 1) .5s both; }
-:root[data-vt="zoom"]::view-transition-group(daybar) { animation: none; }
-:root[data-vt="zoom"]::view-transition-old(daybar) { transform-origin: var(--zx) var(--zy); animation: vtzoom 1.05s cubic-bezier(.7, 0, .2, 1) both; }
+
+
+
 @keyframes vtzoom { 60% { transform: scale(16, 34); opacity: 1; } to { transform: scale(18, 38); opacity: 0; } }
 .vtnx { view-transition-name: nextblock; }
 ::view-transition-group(nextblock) { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.77, 0, .175, 1); }
@@ -717,9 +695,9 @@ body:has(#spb.on) .spb.tip { bottom: calc(132px + env(safe-area-inset-bottom)); 
 <div id="app"></div>
 <script>
 'use strict';
+if (typeof Logic === 'undefined' || !Logic.khutbahMin) { document.getElementById('app').innerHTML = unavailable(); setTimeout(() => location.reload(), 60000); addEventListener('online', () => location.reload()); throw new Error('logic.js did not load'); } // the TV's shared rules didn't arrive
 const MIN = 60000, DAY = 86400000;
 
-const C = '75'; // v1: the chosen design only
 const app = document.getElementById('app');
 
 // ---------- time (mosque time only: UTC + AlAdhan's offset; the device's zone is never used) ----------
@@ -736,13 +714,15 @@ const shiftKey = (k, n) => { const p = k.split('-'), t = new Date(Date.UTC(+p[0]
 // ---------- data: AlAdhan straight from the browser, cached in localStorage (same request as screen.js) ----------
 const API = 'https://api.aladhan.com/v1/calendar/', PARAMS = '?latitude=48.96135307829145&longitude=-57.93020316715836&method=2&school=0&latitudeAdjustmentMethod=3&midnightMode=1&timezonestring=America/St_Johns&iso8601=true&calendarMethod=HJCoSA';
 const KEY = 'sabeel-proto-mobile-days';
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const okDay = d => !!d && MONTHS_EN.includes(d.monthEn) && /^[\u0600-\u06FF\s]+$/.test((d.hijri && d.hijri.monthAr) || ''); // text from AlAdhan goes into the page as HTML: only real names get in (logic.js already checks the weekday)
 let store = { days: {}, lastUpdated: null }, P = {};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.days) store = s; } catch (e) { /* no storage: work from memory */ }
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.days) { store = s; for (const k in store.days) if (!okDay(store.days[k])) delete store.days[k]; } } catch (e) { /* no storage: work from memory */ }
 P = Logic.prepareAll(store.days);
 async function fetchMonth(y, m) {
   const r = await fetch(API + y + '/' + m + PARAMS); if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json(), kept = (j.data || []).map(Logic.compactDay);
-  if (!kept.length || kept.some(d => !d)) throw new Error('invalid month'); // a month with any bad day is refused whole
+  if (!kept.length || !kept.every(okDay)) throw new Error('invalid month'); // a month with any bad day is refused whole
   return kept;
 }
 async function refresh() {
@@ -755,12 +735,12 @@ async function refresh() {
   if (res.every(Boolean)) store.lastUpdated = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* keep in memory */ } // shortcut: prototype never prunes old days
   P = Logic.prepareAll(store.days);
-  return true;
+  return res.some(Boolean); // a failed download changes nothing, so nothing redraws
 }
 
 // ---------- the model every concept draws from ----------
 function rowsFor(D) {
-  const fri = D.weekday === 'Friday', kh = D.offset === -150 ? 810 : 750; // same rule as khutbahMin() in logic.js
+  const fri = D.weekday === 'Friday', kh = Logic.khutbahMin(D.offset); // the TV's rule
   const win = (k, a, b) => ({ k, adhan: D.wall[a], from: D.times[a], to: D.times[b], fromMin: D.wall[a], toMin: D.wall[b] });
   const rows = [win('Fajr', 'Fajr', 'Sunrise'), { k: 'Sunrise', adhan: D.wall.Sunrise, from: D.times.Sunrise, to: D.times.Sunrise, marker: true },
     win(fri ? 'Jumuah' : 'Dhuhr', 'Dhuhr', 'Asr'), win('Asr', 'Asr', 'Maghrib'), win('Maghrib', 'Maghrib', 'Isha'), win('Isha', 'Isha', 'Midnight')];
@@ -803,25 +783,9 @@ const inkOn = c => lum(c) > 150 ? '#2b1d0a' : '#fff4d8';
 
 // ---------- shared pieces ----------
 function header(M) { return `<header class="hd"><span class="greg">${M.st.weekday}, ${M.st.date.replace(/ \d{4}$/, '')}</span>${M.st.hijri ? `<span class="hij" lang="ar" dir="rtl">${M.st.hijri.text}</span>` : ''}</header>`; }
-function footer(M) {
-  const off = M.st.offset, lu = store.lastUpdated, devOff = -new Date(M.utc).getTimezoneOffset();
-  let s = 'Times for Sabeel masjid, Corner Brook — always in Newfoundland time.';
-  if (devOff !== off) s += ` <b>Your device is on a different time zone</b>; it is ${T(M.st.t)} in Corner Brook now.`;
-  if (lu) { const d = Math.floor((lu + off * MIN) / DAY) === Math.floor((Date.now() + off * MIN) / DAY) ? 'today' : new Date(lu + off * MIN).toISOString().slice(0, 10); s += `<br>Times checked ${d} at ${T((lu + off * MIN) % DAY / MIN)}.`; }
-  return `<footer class="ft">${s}</footer>`;
-}
-function unavailable() { return `<div class="wrap"><p class="unavail">Prayer times are unavailable right now.<br><span style="color:var(--muted);font-size:16px">We never show times we can’t confirm. Check your connection and this page will fill in by itself.</span></p></div>`; }
-function bridge(M, N) {
-  if (!N) return '';
-  const name = `<div class="next"><div><p class="eyebrow">${N.kind === 'iqamah' ? 'Iqamah for' : N.kind === 'khutbah' ? 'Jumu‘ah · khutbah' : N.kind === 'sunrise' ? 'Fajr ends at' : N.tomorrow ? 'Next · tomorrow' : 'Next'}</p><h2>${EN[N.k]}</h2></div><span class="ar" lang="ar">${AR[N.k]}</span></div>`;
-  if (N.kind === 'sunrise' || N.kind === 'khutbah') return name + `<div class="single"><b>${T(N.at)}</b><em>in ${untilText(N.ms)}</em></div>`;
-  const a = N.kind === 'iqamah' ? N.adhan : N.at, i = N.kind === 'iqamah' ? N.at : N.iq;
-  const f = N.kind === 'iqamah' ? Math.min(1, Math.max(0, (M.utc - N.from) / (N.to - N.from))) : 0;
-  const chip = N.kind === 'iqamah' ? Math.max(18, Math.min(82, f * 100)) : 18;
-  return name + `<div class="bridge"><div class="end a ${N.kind === 'iqamah' ? 'done' : ''}"><span>Adhan</span><b>${T(a)}</b></div>
-    <div class="span"><i style="width:${(f * 100).toFixed(1)}%"></i><em style="left:${chip}%">in ${untilText(N.ms)}</em></div>
-    <div class="end i"><span>Iqamah</span><b>${T(i)}</b></div></div>`;
-}
+
+function unavailable() { return `<div class="wrap"><p class="unavail">Prayer times are unavailable right now.<br><span style="color:var(--muted);font-size:16px">We never show times we can’t confirm. Check your connection and this page will update itself automatically.</span></p></div>`; }
+
 const MIHP = 'M1.5 17V8.2C1.5 5.4 4.2 3.4 7 1.2C9.8 3.4 12.5 5.4 12.5 8.2V17Z', MIH = `<svg class="mih" viewBox="0 0 14 18" role="img" aria-label="iqamah"><path d="${MIHP}"/></svg>`;
 const SHI = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3.5v11M7.8 7.7 12 3.5l4.2 4.2M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHL = '<svg class="chv" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>', CHR = CHL.replace('M15 5l-7 7 7 7', 'M9 5l7 7-7 7');
@@ -870,17 +834,8 @@ function cdText(N) { return !N ? '' : N.kind === 'iqamah' ? `Iqamah ${EN[N.k]}` 
 const hijriFor = key => { const h = P[shiftKey(key, HIJRI_OFFSET)]; return h ? h.hijri : null; }; // HIJRI_OFFSET comes from logic.js
 const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const arMonth = s => s.replace(/[ً-ْ]/g, '').replace('ذوال', 'ذو ال');
-const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-// A day's full times in a bottom sheet — shared by Moon calendar and Year poster
-function openDaySheet(key) {
-  let sh = document.getElementById('dsheet');
-  if (!sh) { sh = document.createElement('div'); sh.id = 'dsheet'; sh.className = 'sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-label', 'Day details'); document.body.appendChild(sh); }
-  const D = P[key], h = hijriFor(key);
-  sh.innerHTML = `<div class="grab"></div><button class="close" aria-label="Close">×</button>` + (D ? `<h3>${D.weekday} ${D.d} ${D.monthEn}<span lang="ar">${h ? arNum(h.day) + ' ' + arMonth(h.monthAr) : ''}</span></h3><table>`
-    + rowsFor(D).map(r => `<tr><td>${EN[r.k]} <span lang="ar" style="color:var(--gold)">${AR[r.k]}</span></td><td>${T(r.main)}</td><td>${r.marker ? '' : r.khutbah ? 'Khutbah' : 'Iqamah ' + hm(r.iq)}</td></tr>`).join('') + `</table>` : `<h3>No times for this day yet</h3>`);
-  sh.hidden = false; const c = sh.querySelector('.close'); c.onclick = () => { sh.hidden = true; }; c.focus();
-}
+
 const WDS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const HIJRI_EN = ['Muharram', 'Safar', 'Rabi‘ al-Awwal', 'Rabi‘ al-Thani', 'Jumada al-Ula', 'Jumada al-Akhirah', 'Rajab', 'Sha‘ban', 'Ramadan', 'Shawwal', 'Dhu al-Qa‘dah', 'Dhu al-Hijjah'];
 
@@ -894,10 +849,8 @@ function moonPath(cx, cy, r, age) { // lit part of the moon for a given age in d
 }
 const MoonCal = {
   off: 0, tried: {},
-  mount() { this.off = 0; this.render(); },
-  update() { this.render(); },
   render(el) {
-    el = el || this.el || app; this.el = el; const inJ = el !== app;
+    el = el || this.el; this.el = el;
     const M = model(nowUtc()); theme(M);
     if (!M.ok) { el.innerHTML = unavailable(); return; }
     const ht = hijriFor(M.st.key);
@@ -905,7 +858,7 @@ const MoonCal = {
     let first = shiftKey(M.st.key, -(ht.day - 1) + this.off * 30);
     for (let g = 0; g < 20 && hijriFor(first) && hijriFor(first).day !== 1; g++) first = shiftKey(first, hijriFor(first).day > 15 ? 1 : -1);
     const want = Array.from({ length: 34 }, (_, i) => shiftKey(first, i - 2));
-    const tk = first; if (!this.tried[tk]) { this.tried[tk] = true; ensureDays(want).then(ch => { if (ch) this.render(); }); }
+    const tk = first; if (!this.tried[tk]) { this.tried[tk] = true; ensureDays(want).then(() => { if (want.every(k => P[k])) this.render(); else delete this.tried[tk]; }); } // failed: ask again on the next draw, not never
     const keys = []; for (let i = 0; i < 30; i++) { const k = shiftKey(first, i), h = hijriFor(k); if (i > 0 && h && h.day === 1) break; keys.push(k); }
     const h0 = hijriFor(first) || ht, mon = h0.month, ram = mon === 9;
     const fd = new Date(Date.UTC(+first.slice(0, 4), +first.slice(5, 7) - 1, +first.slice(8))).getUTCDay();
@@ -922,15 +875,15 @@ const MoonCal = {
     });
     const a = P[keys[0]], b = P[keys[keys.length - 1]];
     const span = a && b ? `${a.d} ${a.monthEn.slice(0, 3)} – ${b.d} ${b.monthEn.slice(0, 3)} ${b.y}` : '';
-    el.innerHTML = `<div class="${inJ ? '' : 'wrap '}c26">${inJ ? '' : header(M)}<div class="c26-top"><span class="ar" lang="ar">${arMonth(h0.monthAr)} ${arNum(h0.year)}</span><b>${HIJRI_EN[mon - 1]} ${h0.year}</b><small>${span}</small>
+    el.innerHTML = `<div class="c26"><div class="c26-top"><span class="ar" lang="ar">${arMonth(h0.monthAr)} ${arNum(h0.year)}</span><b>${HIJRI_EN[mon - 1]} ${h0.year}</b><small>${span}</small>
       <p class="jy-tap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.4 6.5-6 6.5-2.4 0-3.8-1-5.2-2.8L4.6 14.6a1.5 1.5 0 0 1 2.2-2L9 14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap a day to see its prayer times</p></div>
       <div class="c26-grid${ram ? ' ram' : ''}">${cells}</div>
       <div class="c26-key"><span><span class="f">●</span> ${ram ? 'Fajr · suhoor ends' : 'Fajr'}</span><span><span class="m">●</span> ${ram ? 'Maghrib · iftar' : 'Maghrib'}</span><span>◯ White days</span><span>✦ Eid · ‘Arafah · ‘Āshūrā’</span></div>
       <div class="c26-ctl"><button id="hp" ${this.off <= -12 ? 'disabled' : ''}>${CHL}Previous</button><button id="hn" ${this.off >= 12 ? 'disabled' : ''}>Next${CHR}</button></div>
-      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0">Month starts follow the masjid’s announcement.<br>Moon images: NASA SVS</p>${inJ ? '' : footer(M)}</div>`;
-    el.querySelectorAll('.mc').forEach(c => c.onclick = () => inJ ? Journey.sheet(c.dataset.k) : openDaySheet(c.dataset.k));
-    el.querySelector('#hp').onclick = () => { this.off--; this.render(); if (inJ) Journey.sBack(); };
-    el.querySelector('#hn').onclick = () => { this.off++; this.render(); if (inJ) Journey.sBack(); };
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0 0">Month starts follow the masjid’s announcement.<br>Moon images: NASA SVS</p></div>`;
+    el.querySelectorAll('.mc').forEach(c => c.onclick = () => Journey.sheet(c.dataset.k));
+    el.querySelector('#hp').onclick = () => { this.off--; this.render(); Journey.sBack(); };
+    el.querySelector('#hn').onclick = () => { this.off++; this.render(); Journey.sBack(); };
   }
 };
 
@@ -938,41 +891,34 @@ async function ensureYear(y) {
   const have = Object.keys(P).filter(k => k.startsWith(y + '-')).length; if (have >= 360) return false;
   const r = await fetch(API + y + PARAMS); if (!r.ok) return false;
   const j = await r.json(); if (!j.data) return false;
-  Object.keys(j.data).forEach(m => j.data[m].forEach(e => { const d = Logic.compactDay(e); if (d) store.days[d.date] = d; }));
+  Object.keys(j.data).forEach(m => { const ds = j.data[m].map(Logic.compactDay); if (ds.length && ds.every(okDay)) ds.forEach(d => { store.days[d.date] = d; }); }); // as fetchMonth: a month with any bad day is refused whole
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* memory only */ }
   P = Logic.prepareAll(store.days); return true;
 }
 const daysAhead = (M, n) => Array.from({ length: n }, (_, i) => shiftKey(M.st.key, i));
 
-async function nameCanvas(name, W, H, size, colour = '#fff') {
-  try { await document.fonts.load(`${size}px "Aref Ruqaa"`, name); } catch (e) { /* fallback font */ }
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = colour; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; x.font = `${size}px "Aref Ruqaa", Amiri, serif`; x.fillText(name, W / 2, H / 2 + size * .08);
-  return c;
-}
+
 // =====================================================================================
 // 74 DIAL JOURNEY — scrub the day on a dial; swipe on for the week, the month, and the year
 // =====================================================================================
 const Journey = {
   get shv() { return 'b'; }, // share-button placement being compared
   shb(kind, label) { return `<button class="jshare" data-share="${kind}" data-dir="down" aria-label="${label}">${SHI}</button>`; },
-  get br() { return C === '75'; }, // the bridge variant
   off: 0, page: 0, tried: false,
-  vm: (() => { if (false) return 'simple'; try { return localStorage.getItem('sabeel-view') || 'sky'; } catch (e) { return 'sky'; } })(), // 'sky' (the dial) or 'simple'
+  vm: (() => { try { return localStorage.getItem('sabeel-view') || 'sky'; } catch (e) { return 'sky'; } })(), // 'sky' (the dial) or 'simple'
   get simple() { return this.vm === 'simple'; },
   brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=Sabeel+Muslim+Youth+%26+Community+Center%2C+36+Clarence+St%2C+Corner+Brook%2C+NL+A2H+6N2" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
   pageBrand(M) { return `<div class="sp-brand">${this.brand(`src="assets/logo-${M.night ? 'gold' : 'ink'}.png"`)}</div>`; },
   vtog(row) { const t = `<div class="vt" data-on="${this.vm}" role="group" aria-label="View">${[['sky', 'Sky'], ['simple', 'Simple']].map(([v, l]) => `<button data-view="${v}" aria-pressed="${this.vm === v}">${l}</button>`).join('')}</div>`; return row ? `<div class="vt-row">${t}</div>` : t; },
   setView(v, btn) { if (v === (this.vPend || this.vm)) return; this.vPend = v;
     document.querySelectorAll('.vt').forEach(t => { t.dataset.on = v; t.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }); // the thumb slides first
-    const swap = () => { this.vPend = null; if (v === this.vm) return; this.vm = v; try { if (!false) localStorage.setItem('sabeel-view', v); } catch (e) { /* this visit only */ }
+    const swap = () => { this.vPend = null; if (v === this.vm) return; this.vm = v; try { localStorage.setItem('sabeel-view', v); } catch (e) { /* this visit only */ }
       clearTimeout(this.nt); this.demo = false; this.page = 0; this.off = 0; this.intro = false; if (v === 'sky' && !reduced) this.nudged = true; // the opening replaces the first-visit nudge
       this.mount(); document.getElementById('jr').scrollLeft = 0; this.navPush();
       const nb = document.querySelector('#jp0 .jd-brand'); if (nb && this.vtn) nb.classList.add('vtn');
       if (v === 'sky' && !reduced && (this.fx === 'through' || this.fx === 'warp')) { // the zoomed-in strip shrinks back and bends into the dial, then swings to now, like Morph
         const z = this.mbz; this.mbz = null; const wp = this.fx === 'warp'; this.throughBand(wp ? WARPIN : 630, z, wp); if (wp) this.warp(z); // takes over at the moment the screen is filled
       }
-      else if (v === 'sky' && !reduced) { if (this.fx === 'morph') this.morphNames(false); else if (this.fx === 'draw') this.drawSky(); else this.skyArrive({ dive: 180, zoom: 420, flip: 620, rise: 280 }[this.fx] || 0, true); }
     };
     const fx = 'warp'; this.fx = fx; // which opening into Sky (kept side by side to compare)
     clearTimeout(this.vtT);
@@ -985,7 +931,6 @@ const Journey = {
         if (br && (nr || strip) && br.top > 0 && br.bottom < innerHeight) { x = nr ? nr.left + nr.width / 2 : (br.left + br.right) / 2; t = br.top; bt = br.bottom; } else { const b = btn.getBoundingClientRect(); x = b.left + b.width / 2; t = b.top; bt = b.bottom; }
         [['--sx', x], ['--sy', (t + bt) / 2], ['--st', t], ['--sb', innerHeight - bt], ['--sr', innerWidth - x]].forEach(([k, val]) => de.style.setProperty(k, Math.round(val) + 'px')); de.dataset.vt = ['dive', 'morph', 'zoom', 'through', 'warp', 'flip', 'rise', 'draw'].includes(this.fx) ? this.fx : 'sky';
         const on = document.querySelector('#spc0 .jd-next'), or = on && on.getBoundingClientRect(); this.vtnx = !!(or && or.top > 0 && or.bottom < innerHeight); if (this.vtnx && ['slit', 'dive', 'morph'].includes(this.fx)) on.classList.add('vtnx'); // the next-prayer block flies across
-        if (this.fx === 'morph') this.morphNames(true);
         if (['zoom', 'through', 'warp'].includes(this.fx)) { const sp = document.querySelector('#spc0 .sp-strip'), sr = sp && sp.getBoundingClientRect();
           if (sp && sr.top > 0 && sr.bottom < innerHeight && br) { sp.style.viewTransitionName = 'daybar'; sp.querySelectorAll('line, circle, path, text').forEach(e => { e.style.opacity = '0'; }); sp.querySelectorAll('svg > rect').forEach((e, i) => { if (i > 1) e.style.opacity = '0'; }); // just the colours of the day: no marks, no time labels
             de.style.setProperty('--zx', Math.round(x - sr.left - 10) + 'px'); de.style.setProperty('--zy', Math.round((br.top + br.bottom) / 2 - sr.top) + 'px');
@@ -1178,7 +1123,7 @@ const Journey = {
     document.getElementById('jrot').setAttribute('transform', `rotate(${((this.rc - t) * .25).toFixed(2)} 200 380)`);
     (this.rl || []).forEach(l => { const on = Math.abs(l.m - t) < 34; if (on !== l.on) { l.on = on; l.el.classList.toggle('on', on); } });
     this.curT = t; const DX = this.DFX[29]; if (DX && DX.frame && top.classList.contains('mv')) DX.frame.call(this, t);
-    const pv = this.pillTxt && top.classList.contains('mv') ? this.pillTxt : '', back = !pv && scr && !this.demo && !this.intro, tm = `${hm(M.st.t)} ${ap(M.st.t)}`, r1 = this.demo ? 'Next · ' + this.demoName : pv || (back ? 'Back to now' : scr ? dayName : 'Now'), r2 = back || (pv && scr) ? `${dayName} · ${tm}` : tm, rw = Math.max(r1.length * 7.5 + (back ? 20 : 0), r2.length * (back ? 8.2 : 9.5)) + 30, rr = document.getElementById('jrr');
+    const back = scr && !this.demo && !this.intro, tm = `${hm(M.st.t)} ${ap(M.st.t)}`, r1 = this.demo ? 'Next · ' + this.demoName : back ? 'Back to now' : scr ? dayName : 'Now', r2 = back ? `${dayName} · ${tm}` : tm, rw = Math.max(r1.length * 7.5 + (back ? 20 : 0), r2.length * (back ? 8.2 : 9.5)) + 30, rr = document.getElementById('jrr');
     document.getElementById('jr1').textContent = r1.toUpperCase(); document.getElementById('jr2').textContent = r2; rr.setAttribute('x', (200 - rw / 2).toFixed(1)); rr.setAttribute('width', rw.toFixed(1)); document.getElementById('jcl').setAttribute('x', (200 - rw / 2 - 13).toFixed(1)); document.getElementById('jcr').setAttribute('x', (200 + rw / 2 + 13).toFixed(1));
     document.getElementById('jr2').setAttribute('font-size', back ? 15.5 : 18);
     const j1 = document.getElementById('jr1'), ji = document.getElementById('jri'); j1.setAttribute('x', back ? 209 : 200); ji.setAttribute('opacity', back ? 1 : 0);
@@ -1197,7 +1142,7 @@ const Journey = {
     const th = (this.shv === 'a' ? header(M).replace('</header>', this.shb('day', 'Share today’s times') + '</header>') : header(M)) + `
       ${this.nextHTML(M, Nd)}${ledger(M)}`;
     const dfx = '29'; let land = false;
-    if (dfx !== 'live' && !this.wmBusy && !this.intro) { const mv = this.lastOff != null && Math.abs(this.off - this.lastOff) > .01; this.lastOff = this.off;
+    if (!this.wmBusy && !this.intro) { const mv = this.lastOff != null && Math.abs(this.off - this.lastOff) > .01; this.lastOff = this.off;
       if (mv) { clearTimeout(this.setT); this.setT = setTimeout(() => this.drawDial(), 160); const st = !top.classList.contains('mv'); top.classList.add('mv', 'f' + dfx); const DY = this.DFX[dfx]; if (DY) { if (st && DY.start) DY.start.call(this, M, N, Nd, th); if (DY.move) DY.move.call(this, M, N, Nd, th); } /* while the dial moves: no rebuilds, it lands once when it stops */
         return; }
       land = top.classList.contains('mv'); this.cKey = null; }
@@ -1205,12 +1150,12 @@ const Journey = {
     const nt = document.getElementById('jdn'), nh = `All times are in NL time<br>${this.luText()}`; if (nt.innerHTML !== nh) nt.innerHTML = nh;
     this.odoMount(Nd, land ? false : scr); /* landing: the digits roll from where they were */
     const bf = document.getElementById('jbf'); if (bf && N) { bf.style.transition = 'none'; bf.style.transform = `scaleX(${this.barF(M, N).toFixed(4)})`; void bf.offsetWidth; bf.style.transition = ''; }
-    if (land) { top.classList.remove('mv'); const DZ = this.DFX[dfx]; if (DZ && DZ.land) DZ.land.call(this, M, N, Nd); if (this.pillTxt) { this.pillTxt = ''; requestAnimationFrame(() => this.set(this.off)); } }
+    if (land) { top.classList.remove('mv'); const DZ = this.DFX[dfx]; if (DZ && DZ.land) DZ.land.call(this, M, N, Nd); }
   },
 
   nextHTML(M, N) { return N ? `<div class="jd-next" role="status"><div class="ey">${N.kind === 'iqamah' ? 'Iqamah for' : N.kind === 'khutbah' ? 'Jumu‘ah · khutbah' : N.kind === 'sunrise' ? 'Fajr ends at' : N.tomorrow ? 'Next · tomorrow' : 'Next'}</div>
         <div class="row"><h2>${N.kind === 'sunrise' ? 'Sunrise' : EN[N.k]}</h2><span class="ar" lang="ar">${AR[N.k]}</span></div>
-        ${this.br && (N.kind === 'adhan' || N.kind === 'iqamah') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' ? ' done' : ''}"><span>${MINR}Adhan</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${MIH}Iqamah</span><b>${T(N.kind === 'iqamah' ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', 'Sunrise', N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
+        ${(N.kind === 'adhan' || N.kind === 'iqamah') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' ? ' done' : ''}"><span>${MINR}Adhan</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${MIH}Iqamah</span><b>${T(N.kind === 'iqamah' ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', 'Sunrise', N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
   DFX: { // the dial swipe: while it turns, a thread of light runs along the times, the name drifts as stars, the figures melt; on release the stars land as the name with its kashida
     29: { start(M) { this.osig = this.odoEl ? this.odoEl.dataset.sig : ''; this.thread(M, true); this.stars(true); this.glass(true); }, // the user's pick: 3's thread, 5's stars landing as 25's kashida, glass over the times, the countdown rolls
       move() { if (this.st) this.st.col = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink') || this.st.col; }, frame(t) { this.threadAt(t); this.starsFrame(); },
@@ -1640,7 +1585,6 @@ const Journey = {
     return `<div class="sp-nav"><button data-sn="-1" aria-label="Previous ${unit}">${CHL.replace(/16/g, '20')}</button><span class="sp-lab">Swipe the card for other ${unit}s</span><button data-sn="1" aria-label="Next ${unit}">${CHR.replace(/16/g, '20')}</button></div>`; },
   skyNav(unit) { return this.sNav(unit).replace('Swipe the card for', 'Swipe for'); }, // Simple's ‹ › row, for Sky's pages
   skyBind(el, id, step) { el.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => step(+b.dataset.sn)); const c = el.querySelector('#' + id); if (c) this.swipe(c, step); },
-  backBtn(id, off, unit) { return off ? `<button class="jm-back" id="${id}">${off > 0 ? CHL : ''}Back to this ${unit}${off < 0 ? CHR : ''}</button>` : ''; }, // points the way home
   nowSwipe(pg) { // Now: a sideways swipe off the dial turns it a whole day, to the same time tomorrow or yesterday
     let x0 = null, y0 = 0, t0 = 0, dx = 0, lock = null;
     pg.addEventListener('touchstart', e => { if (e.touches.length > 1 || e.target.closest('#jdg, #jread')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = performance.now(); dx = 0; lock = null; }, { passive: true });
@@ -1681,82 +1625,6 @@ const Journey = {
     clearTimeout(this.mpT); m.hidden = false; void m.offsetWidth; m.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); m.querySelector('[aria-selected="true"]').focus({ preventScroll: true }); },
   mpClose() { const m = document.getElementById('spmp'); if (!m || !m.classList.contains('on')) return; m.classList.remove('on'); if (this.mpBtn) this.mpBtn.setAttribute('aria-expanded', 'false');
     clearTimeout(this.mpT); this.mpT = setTimeout(() => { m.hidden = true; }, reduced ? 0 : 160); },
-  morphNames(old) { // pair each piece of the Simple day card with the same information in Sky, so the browser flies one into the other
-    const nm = (el, n) => { if (el) { el.style.viewTransitionName = n; el.dataset.vtm = '1'; } };
-    if (old) { const c = document.getElementById('spc0'); if (!c || this.sdo) return; nm(c.querySelector('h3'), 'datehd'); const bar = c.querySelector('.sp-strip svg rect:nth-of-type(2)'), M0 = model(nowUtc()); this.mbo = bar && M0.ok ? { r: bar.getBoundingClientRect(), t: M0.st.t, k: M0.st.key } : null;
-      [...c.querySelectorAll('.sp-day tr')].filter(r => !r.classList.contains('sp-sub') && !r.classList.contains('nt')).forEach((r, i) => nm(r, 'pr' + i)); return; }
-    nm(document.querySelector('#jdt .hd'), 'datehd'); this.morphBand();
-    const nx = document.querySelector('#jdt .jd-next'); if (nx && this.vtnx) nx.classList.add('vtnx');
-    document.querySelectorAll('#jdt .ledger > div').forEach((e, i) => nm(e, 'pr' + i)); },
-  drawSky() { // the sky is drawn before it's filled: the dial's arc traced in gold, the six prayers as stars joined like a constellation
-    const jdt = document.getElementById('jdt'), dial = document.querySelector('#jd .jd-dial'), sv = document.getElementById('jds'), ring = document.getElementById('jring'); if (!jdt || !dial || !sv || !ring) return;
-    const out = 'cubic-bezier(.23, 1, .32, 1)', NS = 'http://www.w3.org/2000/svg', W = innerWidth, H = innerHeight;
-    [jdt, dial, document.getElementById('jdn')].forEach(e => e && e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay: 1250, easing: out, fill: 'backwards' }));
-    const m = sv.getScreenCTM(), bb = ring.getBBox(), cx = m.a * 200 + m.e, cy = m.d * 380 + m.f, r = (380 - bb.y) * m.a;
-    const pts = [...document.querySelectorAll('#jdt .ledger > div .m')].map(e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'skc'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-hidden', 'true');
-    const el = (n, a) => { const e = document.createElementNS(NS, n); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e; };
-    const arc = el('path', { d: `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`, fill: 'none', stroke: '#f3d593', 'stroke-width': 2, 'stroke-linecap': 'round' });
-    const line = pts.length > 1 ? el('polyline', { points: pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' '), fill: 'none', stroke: '#f3d593', 'stroke-width': 1.2, 'stroke-opacity': .8 }) : null;
-    const stars = pts.map(p => el('circle', { cx: p[0], cy: p[1], r: 3.2, fill: '#fff6dc' }));
-    document.body.appendChild(svg);
-    const trace = (e, d, delay) => { const L = e.getTotalLength(); e.style.strokeDasharray = L; e.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: d, delay, easing: 'cubic-bezier(.65, 0, .35, 1)', fill: 'both' }); };
-    trace(arc, 950, 250); if (line) trace(line, 800, 420);
-    stars.forEach((c, i) => { c.style.transformOrigin = `${pts[i][0]}px ${pts[i][1]}px`; c.style.transformBox = 'view-box'; c.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.9)', opacity: 1, offset: .5 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 420 + i * 130, easing: out, fill: 'both' }); });
-    svg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 1450, fill: 'forwards' }).finished.then(() => svg.remove(), () => svg.remove()); },
-  morphBand(delay, z) { // z: start from the strip as zoomed by the camera (scale about a point) instead of the strip itself // the day strip bends into the dial: every minute keeps its colour and travels to its own place on the ring; then the real dial takes over
-    const o = this.mbo, sv = document.getElementById('jds'), g = document.getElementById('jnud'), D = o && P[o.k]; this.mbo = null; if (!o || !sv || !g || !D || o.r.top < 0 || o.r.bottom > innerHeight) return;
-    const m = sv.getScreenCTM(); if (!m) return;
-    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, cv = document.createElement('canvas'); cv.className = 'mbd'; cv.width = W * dpr; cv.height = H * dpr; cv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cv); const x = cv.getContext('2d'); x.scale(dpr, dpr); g.style.opacity = '0';
-    buildSky(D); const STEP = z ? 2 : 6, cols = []; for (let mm = 0; mm < 1440; mm += STEP) cols.push(css(skyRGB(mm + STEP / 2))); // finer when zoomed in, so the colours stay smooth
-    const hsh = v => { const q = Math.sin(v * 12.9898) * 43758.5453; return q - Math.floor(q); }, c0 = Math.round(o.t / 4) * 4, stars = []; // as buildRing places them
-    for (let mr = c0 - 720; mr < c0 + 720; mr += 4) { const mm = ((mr % 1440) + 1440) % 1440; if (lum(skyRGB(mm + 2)) >= 90) continue; // the whole day, wrapped round midnight onto the strip
-      for (let j = 0; j < 2; j++) { const h1 = hsh(mr * 3 + j), h2 = hsh(mr * 7 + j + .5), h3 = hsh(mr * 11 + j + .25); if (h1 > .5) continue;
-        stars.push({ m: mm + h2 * 4, f: (-25 + 5 + h3 * 40) / 50, big: h1 < .07, op: .5 + h3 * .45, d: .1 + hsh(mr * 13 + j) * .55 }); } } // f: across the band; d: when it twinkles in
-    let A0 = [o.r.left + o.r.width * o.t / 1440, o.r.top + o.r.height / 2], s0 = o.r.width / 1440, T0 = o.r.height; const Rc = 270 * m.a, A1 = [m.a * 200 + m.e, m.d * 380 + m.f - Rc];
-    if (z) { A0 = [z.ox + (A0[0] - z.ox) * z.sx, z.oy + (A0[1] - z.oy) * z.sy]; s0 *= z.sx; T0 *= z.sy; }
-    const s1 = Rc * Math.PI / 720, T1 = 50 * m.a, lerp = (a, b, e) => a + (b - a) * e;
-    const C = [A1[0], A1[1] + Rc], ROT = -75; // it lands turned back a little, then swings right to "now" like the other openings
-    // the strip's red "now" line and its dot travel to the dial's needle and NOW pill (the real ones wait, hidden, until the band lands)
-    const ks = o.r.width / 392, nX0 = o.r.left + o.r.width * o.t / 1440, nT0 = o.r.top - 2 * ks, nB0 = o.r.bottom + 2 * ks, rr = document.getElementById('jrr');
-    const nX1 = m.a * 200 + m.e, nT1 = m.d * 66 + m.f, nB1 = m.d * 140 + m.f, pX = m.a * +(rr ? rr.getAttribute('x') : 140) + m.e, pW = m.a * +(rr ? rr.getAttribute('width') : 120), pY = m.d * 2 + m.f, pH = m.d * 44, pR = 15 * m.a;
-    x.fillStyle = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink').trim() || '#2a1d0e'; const ink0 = x.fillStyle;
-    const INK = ink0[0] === '#' ? [1, 3, 5].map(i => parseInt(ink0.slice(i, i + 2), 16)) : (ink0.match(/[\d.]+/g) || [42, 29, 14]).slice(0, 3).map(Number), RED = [229, 72, 77];
-    const col = q => `rgb(${RED.map((v, i) => Math.round(v + (INK[i] - v) * q)).join(',')})`;
-    const needle = q => { const c = col(q), xn = lerp(nX0, nX1, q);
-      x.strokeStyle = c; x.lineWidth = lerp(2.5 * ks, 2.5 * m.a, q); x.lineCap = 'round'; x.beginPath(); x.moveTo(xn, lerp(nT0, nT1, q)); x.lineTo(xn, lerp(nB0, nB1, q)); x.stroke();
-      const w = lerp(8 * ks, pW, q), h = lerp(8 * ks, pH, q), r = Math.min(h / 2, lerp(4 * ks, pR, q)), cx = lerp(nX0, pX + pW / 2, q), cy = lerp(nB0, pY + pH / 2, q), l = cx - w / 2, t = cy - h / 2;
-      x.fillStyle = c; x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); x.fill(); // the dot grows into the pill
-      const tq = Math.max(0, (q - .7) / .3), j1 = document.getElementById('jr1'), j2 = document.getElementById('jr2'); // its words fade in as it arrives
-      if (tq && j1 && j2) { x.globalAlpha = tq; x.fillStyle = j1.getAttribute('fill') || '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-        x.font = `${11.5 * m.a}px Jost, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = (1.5 * m.a) + 'px'; x.fillText(j1.textContent, cx, t + 17 * m.d * h / pH);
-        x.font = `${(+j2.getAttribute('font-size') || 18) * m.a}px Jost, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = '0px'; x.fillText(j2.textContent, cx, t + 36 * m.d * h / pH); x.globalAlpha = 1; }
-      const ta = Math.max(0, (q - .75) / .25); if (ta) { x.globalAlpha = ta; x.fillStyle = c; x.beginPath(); x.moveTo(nX1, m.d * 62 + m.f); x.lineTo(nX1 - 9 * m.a, m.d * 48 + m.f); x.lineTo(nX1 + 9 * m.a, m.d * 48 + m.f); x.closePath(); x.fill(); x.globalAlpha = 1; } }; // and the pointer forms under it
-    sv.classList.add('mnh');
-    const bz = (a, b, c, d) => q => { const f = (p1, p2, t) => 3 * p1 * t * (1 - t) * (1 - t) + 3 * p2 * t * t * (1 - t) + t * t * t; let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const md = (lo + hi) / 2; if (f(a, c, md) < q) lo = md; else hi = md; } return f(b, d, (lo + hi) / 2); }, swing = bz(.23, 1, .32, 1);
-    const draw = (e, rot) => { const ax = lerp(A0[0], A1[0], e), ay = lerp(A0[1], A1[1], e), sp = lerp(s0, s1, e), T = lerp(T0, T1, e), k = e / Rc, ra = rot * Math.PI / 180, cr = Math.cos(ra), sr = Math.sin(ra);
-      const turn = p => [C[0] + (p[0] - C[0]) * cr - (p[1] - C[1]) * sr, C[1] + (p[0] - C[0]) * sr + (p[1] - C[1]) * cr];
-      const pt = (mm, v) => { const sd = (mm - o.t) * sp; if (k < 1e-7) return turn([ax + sd, ay - v]); const rho = 1 / k, ph = sd * k; return turn([ax + (rho + v) * Math.sin(ph), ay + rho - (rho + v) * Math.cos(ph)]); };
-      x.clearRect(0, 0, W, H);
-      for (let i = 0; i < cols.length; i++) { const a = i * STEP, b = a + STEP + .6, p1 = pt(a, T / 2), p2 = pt(b, T / 2), p3 = pt(b, -T / 2), p4 = pt(a, -T / 2);
-        x.fillStyle = cols[i]; x.beginPath(); x.moveTo(p1[0], p1[1]); x.lineTo(p2[0], p2[1]); x.lineTo(p3[0], p3[1]); x.lineTo(p4[0], p4[1]); x.closePath(); x.fill(); }
-      const sc = lerp(o.r.height / 66, m.a, e); x.fillStyle = '#fff'; // stars stay star-sized even when the band starts zoomed in
-      for (const st of stars) { const a = Math.max(0, Math.min(1, (e - st.d) / .25)); if (!a) continue; // each star comes out at its own moment as the band bends
-        const p = pt(st.m, st.f * T); if (p[0] < -8 || p[0] > W + 8 || p[1] < -8 || p[1] > H + 8) continue; const tw = .6 + .4 * a; // and swells a touch as it appears
-        if (st.big) { x.globalAlpha = .2 * a; x.beginPath(); x.arc(p[0], p[1], 3.2 * sc * tw, 0, 7); x.fill(); }
-        x.globalAlpha = st.op * a; x.beginPath(); x.arc(p[0], p[1], (st.big ? 1.4 : .8) * sc * tw, 0, 7); x.fill(); }
-      x.globalAlpha = 1; needle(e); }; // the needle doesn't turn with the wheel: it travels with the bend and then stays put at the top
-    const ez = z ? bz(.25, 0, .15, 1) : (q => this.io(q)), DUR = z ? 1300 : 1200, SW = 1150, FADE = 520; let t0 = 0;
-    if (!delay) draw(0, 0);
-    const bend = now => { if (!t0) t0 = now; const k = Math.min(1, (now - t0) / DUR), e = ez(k); draw(e, ROT * e); // 1. the strip bends into the ring
-      if (k < 1) return requestAnimationFrame(bend);
-      // 2. the dial swings right to "now"; its hours, marks and stars fade in as it turns, while the plain band fades out under them (both turn on the same curve)
-      g.style.opacity = ''; sv.classList.remove('mnh'); g.animate([{ transform: `rotate(${ROT}deg)` }, { transform: 'none' }], { duration: SW, easing: 'cubic-bezier(.23, 1, .32, 1)' }); // the real needle and pill (with the time) take over in place
-      g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE, easing: 'ease-out' });
-      cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: 'ease-in', fill: 'forwards' });
-      const t1 = performance.now(), turnIt = n => { const q = Math.min(1, (n - t1) / SW); draw(1, ROT * (1 - swing(q))); if (n - t1 < FADE + 40) requestAnimationFrame(turnIt); else cv.remove(); }; requestAnimationFrame(turnIt); };
-    if (delay) setTimeout(() => requestAnimationFrame(bend), delay); else requestAnimationFrame(bend); },
   throughBand(delay, z, wp) { // after the dive: one continuous move — pull back out of the strip's middle, bend into the ring, settle on "now"
     const o = this.mbo, sv = document.getElementById('jds'), g = document.getElementById('jnud'), D = o && P[o.k]; this.mbo = null; if (!o || !z || !sv || !g || !D) return;
     const m = sv.getScreenCTM(); if (!m) return;
@@ -1840,10 +1708,6 @@ const Journey = {
       x.restore(); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; };
     let t0 = 0; const step = now => { if (!t0) t0 = now; const t = Math.min(END, now - t0); draw(t); if (t < END) requestAnimationFrame(step); else cv.remove(); };
     const go = () => requestAnimationFrame(step); (this.vtReady || Promise.resolve()).then(go, go); }, // starts with the zoom-in
-  skyArrive(wait, vt) { // Sky's own pieces arrive: the dial swings up, the six prayers rise one after another (and the next block can fly in)
-    const out = 'cubic-bezier(.23, 1, .32, 1)'; if (vt) { const nx = document.querySelector('#jdt .jd-next'); if (nx && this.vtnx) nx.classList.add('vtnx'); }
-    const g = document.getElementById('jnud'); if (g) g.animate([{ transform: 'rotate(-75deg)', opacity: 0 }, { transform: 'rotate(-75deg)', opacity: 0, offset: .2 }, { transform: 'none', opacity: 1 }], { duration: 1500, delay: wait, easing: out, fill: 'backwards' });
-    document.querySelectorAll('#jdt .ledger > div').forEach((e, i) => e.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, delay: wait + 550 + i * 60, easing: out, fill: 'backwards' })); },
   sCurMonth() { const p = model(nowUtc()).st.key.split('-'); return !this.smon || (this.smon[0] === +p[0] && this.smon[1] === +p[1]); },
   sBack() { // one chip for the page on screen; it says where it takes you and points that way
     let b = document.getElementById('spb');
@@ -2016,7 +1880,7 @@ const VIEW = Journey;
   VIEW.mount();
   let lastMin = Math.floor(nowUtc() / MIN);
   setInterval(() => { const m = Math.floor(nowUtc() / MIN); if (m !== lastMin) { lastMin = m; VIEW.update(); } }, 1000);
-  refresh().then(changed => { if (changed) VIEW.mount(); }).catch(() => {});
+  refresh().then(changed => { if (changed) VIEW.update(); }).catch(() => {});
   (() => { // on a computer (mouse, no touch screen), say once that this is made for phones
     const pc = matchMedia('(hover: hover) and (pointer: fine)').matches && !navigator.maxTouchPoints && !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     let seen = false; try { seen = localStorage.getItem('sabeel-pc-ok') === '1'; } catch (e) {}
@@ -2031,7 +1895,10 @@ const VIEW = Journey;
     d.querySelector('[data-c="copy"]').onclick = async e => { const b = e.currentTarget; if (await Journey.copyText(url)) { b.textContent = 'Link copied'; setTimeout(close, 900); } };
     d.querySelector('[data-c="copy"]').focus();
   })();
-  setInterval(() => refresh().then(c => { if (c) VIEW.mount(); }).catch(() => {}), 30 * MIN);
+  setInterval(() => refresh().then(c => { if (c) VIEW.update(); }).catch(() => {}), 30 * MIN);
+  addEventListener('online', () => refresh().then(c => { if (c) VIEW.update(); }).catch(() => {}));
+  let tvAt = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || Date.now() - tvAt < 60000) return; tvAt = Date.now(); // back in the app: re-read the TV's logic.js, whose HIJRI_OFFSET sets when the Hijri month starts
+    const s = document.createElement('script'); s.src = document.querySelector('script[src$="logic.js"]').src; s.onload = () => { s.remove(); VIEW.update(); }; s.onerror = () => s.remove(); document.head.appendChild(s); });
 }
 </script>
 </body>
