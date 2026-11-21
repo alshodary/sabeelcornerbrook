@@ -233,7 +233,7 @@ var Logic = (function () {
     };
   }
 
-  return { compute: compute, compactDay: compactDay, prepareAll: prepareAll, iqamahMinutes: iqamahMinutes, parseIso: parseIso };
+  return { compute: compute, compactDay: compactDay, prepareAll: prepareAll, iqamahMinutes: iqamahMinutes, parseIso: parseIso, khutbahMin: khutbahMin };
 })();
 
 if (typeof module !== 'undefined') module.exports = Logic;
