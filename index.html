@@ -119,7 +119,7 @@ button { font: inherit; color: inherit; }
 .ds-h b { font-weight: 400; font-size: 17px; }
 .ds-h .g { color: var(--muted); }
 .ds-h .ar { margin-left: auto; font-family: var(--ruqaa); color: var(--gold); font-size: 16px; }
-.ds-h .fri { color: #b3261e; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.ds-h .fri { color: var(--gold); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .ds svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ds.today .ds-h b { color: var(--gold); font-size: 22px; }
 .ds-cd { font-size: 15px; color: var(--gold); margin: 2px 0 0; }
@@ -223,7 +223,7 @@ button { font: inherit; color: inherit; }
 .jm-d i { font-style: normal; font-family: var(--ar); color: var(--gold); margin-left: 4px; }
 .jm-row.today { background: var(--soft); box-shadow: inset 3px 0 0 var(--gold); }
 .jm-row.today .jm-d b { color: var(--gold); }
-.jm-row.fri .jm-d { color: #d9534f; }
+.jm-row.fri .jm-d { color: var(--gold); }
 .jm-row:not(.today) { opacity: .55; }
 .jm-miss { height: 30px; }
 .jy-card { border-radius: 14px; overflow: hidden; background: #060a1c; position: relative; }
@@ -518,8 +518,7 @@ svg [role="button"]:focus, svg [role="button"]:active { outline: none; }
 .sp-tab td.d { text-align: left; font-size: 13px; white-space: nowrap; }
 .sp-tab td.d small { font-family: var(--ar); font-size: 12px; color: var(--gold); }
 .sp-tab tr[data-k] { cursor: pointer; }
-.sp-tab tr.fri td.d { color: #b3261e; }
-:root[data-theme="night"] .sp-tab tr.fri td.d { color: #ff8a80; }
+.sp-tab tr.fri td.d { color: var(--gold); }
 .sp-tab tr.today td { background: rgba(201,161,74,.22); }
 .sp-tab tr.past td { opacity: .55; }
 .sp-tab td.ld { color: var(--faint); }
@@ -907,7 +906,7 @@ const Journey = {
   off: 0, page: 0, tried: false,
   vm: (() => { try { return localStorage.getItem('sabeel-view') || 'sky'; } catch (e) { return 'sky'; } })(), // 'sky' (the dial) or 'simple'
   get simple() { return this.vm === 'simple'; },
-  brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=Sabeel+Muslim+Youth+%26+Community+Center%2C+36+Clarence+St%2C+Corner+Brook%2C+NL+A2H+6N2" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
+  brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=48.96135307829145%2C-57.93020316715836" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
   pageBrand(M) { return `<div class="sp-brand">${this.brand(`src="assets/logo-${M.night ? 'gold' : 'ink'}.png"`)}</div>`; },
   vtog(row) { const t = `<div class="vt" data-on="${this.vm}" role="group" aria-label="View">${[['sky', 'Sky'], ['simple', 'Simple']].map(([v, l]) => `<button data-view="${v}" aria-pressed="${this.vm === v}">${l}</button>`).join('')}</div>`; return row ? `<div class="vt-row">${t}</div>` : t; },
   setView(v, btn) { if (v === (this.vPend || this.vm)) return; this.vPend = v;
@@ -948,7 +947,7 @@ const Journey = {
     app.innerHTML = `<nav class="jr-tabs" id="jrt" aria-label="Views">${TABS.map((n, i) => `<button data-p="${i}">${n}</button>`).join('')}${this.shv === 'b' && !this.simple ? `<button class="jr-sh jmore" data-share="auto" aria-label="Share, donate and more" aria-haspopup="menu" aria-expanded="false">${MORE}</button>` : ''}</nav>${this.shv === 'c' ? `<button class="jr-fab" data-share="auto" aria-label="Share this view">${SHI}</button>` : ''}
       <div class="jr" id="jr">${TABS.map((t, i) => `<section class="jp" id="jp${i}" aria-label="${['Today', 'This week', 'This month', 'This year'][i]}"></section>`).join('')}</div>`;
     const jr = document.getElementById('jr');
-    jr.addEventListener('scroll', () => { const p = Math.round(jr.scrollLeft / jr.clientWidth); if (p !== this.page) { this.page = p; this.tabs(); if (p) this.tip(p === 3 ? 'Tap a month row to see its prayer times' : 'Tap a day to see its prayer times'); clearTimeout(this.npT); this.npT = setTimeout(() => this.navPush(), 350); } }, { passive: true }); // each page visited is a step Back can return to
+    jr.addEventListener('scroll', () => { const p = Math.round(jr.scrollLeft / jr.clientWidth); if (p !== this.page) { this.page = p; this.tabs(); clearTimeout(this.npT); this.npT = setTimeout(() => { this.navPush(); const y = this.page === 3, k = 'sabeel-tip-' + (y ? 'y' : 'd'); try { if (this.page && !localStorage[k]) { localStorage[k] = 1; this.tip(y ? 'Tap a month row to see its prayer times' : 'Tap a day to see its prayer times'); } } catch (e) {} }, 350); } }, { passive: true }); // each page visited is a step Back can return to
     app.querySelectorAll('#jrt button[data-p]').forEach(b => b.onclick = () => this.go(+b.dataset.p));
     if (!this.shOn) { this.shOn = true; this.logo = new Image(); this.logo.src = 'assets/logo-ink.png';
       document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-share]'); if (b) { e.stopPropagation(); this.fab(b, b.dataset.share); } }, true);
@@ -957,6 +956,9 @@ const Journey = {
     const hs = location.hash.slice(1); if (hs && !this.hashed) { this.hashed = true; const [hk, hv] = hs.split('='), pg = { week: 1, month: 2, year: this.simple ? 0 : 3 }[hk]; // links shared from the site open on the same view
       const open = n => { if (!model(nowUtc()).ok) { if (n > 0) setTimeout(() => open(n - 1), 300); return; } // wait for the times to arrive
         if (hk === 'month' && hv) { const [yy, mm] = hv.split('-').map(Number); if (yy && mm) this.openMonth(yy, mm); } else if (pg) { jr.scrollLeft = pg * jr.clientWidth; } else if (hk === 'day' && /^\d{4}-\d\d-\d\d$/.test(hv || '')) { if (this.simple) this.openDay(hv); else this.sheet(hv); } }; requestAnimationFrame(() => open(30)); } document.addEventListener('touchstart', () => {}, { passive: true });
+    this.prefetch();
+  },
+  prefetch() { // once the first times are here (on a first visit, after mount), fetch the rest of this month, the week and the year; update() calls it too
     const M = model(nowUtc());
     if (M.ok && !this.tried) { this.tried = true; const p = M.st.key.split('-'), y = +p[0], m = +p[1], n = new Date(Date.UTC(y, m, 0)).getUTCDate();
       ensureDays(Array.from({ length: n }, (_, i) => y + '-' + pad(m) + '-' + pad(i + 1)).concat(daysAhead(M, 8), this.sWeek(M, 0))).then(ch => { if (ch) { if (this.simple) this.renderSimple(); else { this.renderWeek(); this.renderMonth(); } } });
@@ -1010,7 +1012,7 @@ const Journey = {
       if (st.v !== this.vm) this.setView(st.v); else if (st.p !== this.page) this.go(st.p); }); },
   go(p) { const jr = document.getElementById('jr'); jr.scrollTo({ left: p * jr.clientWidth, behavior: reduced ? 'auto' : 'smooth' }); },
   tabs() { if (this.lastTab !== undefined && this.lastTab !== this.page) this.dropPending(); this.lastTab = this.page; app.querySelectorAll('#jrt button[data-p]').forEach((b, i) => { b.classList.toggle('on', i === this.page); b.setAttribute('aria-current', i === this.page ? 'page' : 'false'); }); document.getElementById('jrt').classList.toggle('onsky', this.page === 0 && !this.simple); document.body.style.background = !this.simple && this.page === 0 && this.skyBg ? this.skyBg : ''; this.sBack(); }, // around the column on a computer: the sky only behind the sky
-  update() { if (this.simple) return this.renderSimple(); this.rc = null; this.drawDial(); this.renderWeek(); this.renderMonth(); this.renderYear(); },
+  update() { this.prefetch(); if (this.simple) return this.renderSimple(); this.rc = null; this.drawDial(); this.renderWeek(); this.renderMonth(); this.renderYear(); },
   hint(txt, p) { return `<button class="jr-hint" data-go="${p}">${txt}<span class="chev" aria-hidden="true">›</span><span class="chev" aria-hidden="true">›</span><span class="chev" aria-hidden="true">›</span></button>`; },
   bindHints(el) { el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => this.go(+b.dataset.go)); },
 
@@ -1058,13 +1060,14 @@ const Journey = {
     const at = S.utc + N.ms, st = Math.max(at - 6 * 3600e3, ...S.rows.flatMap(r => [r.from, r.to, r.iqUtc]).filter(v => v && v <= S.utc));
     return Math.min(1, Math.max(0, (S.utc - st) / (at - st))); },
   odoSet(ms, snap) { // each digit is a strip 0–9–0 that rolls; counting down past 0 hops to the lower 0 first so it rolls one step, not nine
-    const el = this.odoEl, sec = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
+    const el = this.odoEl, up = ms < 0, sec = up ? Math.floor(-ms / 1000) : Math.ceil(ms / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
     const parts = (h ? [String(h), pad(m)] : [String(m)]).concat(pad(sec % 60)), sig = parts.map(q => q.length).join(':');
     if (el.dataset.sig !== sig) { el.dataset.sig = sig; snap = true; el.innerHTML = parts.map(d => [...d].map(() => '<span class="od"><span>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>0</span></span>').join('')).join('<span class="oc">:</span>'); }
     const ds = parts.join('');
     el.querySelectorAll('.od > span').forEach((c, i) => { const d = +ds[i], p = c.d; if (p === d) return; c.d = d;
       if (snap || reduced || p === undefined) { c.style.transition = 'none'; c.style.transform = `translateY(${-d}em)`; void c.offsetWidth; c.style.transition = ''; return; }
-      if (p === 0 && d > 0) { c.style.transition = 'none'; c.style.transform = 'translateY(-10em)'; void c.offsetWidth; c.style.transition = ''; }
+      if (!up && p === 0 && d > 0) { c.style.transition = 'none'; c.style.transform = 'translateY(-10em)'; void c.offsetWidth; c.style.transition = ''; }
+      if (up && d === 0 && p > 0) { c.style.transform = 'translateY(-10em)'; c.addEventListener('transitionend', () => { if (c.d === 0) { c.style.transition = 'none'; c.style.transform = 'translateY(0)'; void c.offsetWidth; c.style.transition = ''; } }, { once: true }); return; }
       c.style.transform = `translateY(${-d}em)`; });
   },
   pick(x, y) { // the nearest dial mark under a tap (a little forgiveness around small targets)
@@ -1155,7 +1158,7 @@ const Journey = {
 
   nextHTML(M, N) { return N ? `<div class="jd-next" role="status"><div class="ey">${N.kind === 'iqamah' ? 'Iqamah for' : N.kind === 'khutbah' ? 'Jumu‘ah · khutbah' : N.kind === 'sunrise' ? 'Fajr ends at' : N.tomorrow ? 'Next · tomorrow' : 'Next'}</div>
         <div class="row"><h2>${N.kind === 'sunrise' ? 'Sunrise' : EN[N.k]}</h2><span class="ar" lang="ar">${AR[N.k]}</span></div>
-        ${(N.kind === 'adhan' || N.kind === 'iqamah') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' ? ' done' : ''}"><span>${MINR}Adhan</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${MIH}Iqamah</span><b>${T(N.kind === 'iqamah' ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', 'Sunrise', N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
+        ${this.br && (N.kind === 'adhan' || N.kind === 'iqamah') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' ? ' done' : ''}"><span>${MINR}Adhan</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${MIH}Iqamah</span><b>${T(N.kind === 'iqamah' ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', 'Sunrise', N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
   DFX: { // the dial swipe: while it turns, a thread of light runs along the times, the name drifts as stars, the figures melt; on release the stars land as the name with its kashida
     29: { start(M) { this.osig = this.odoEl ? this.odoEl.dataset.sig : ''; this.thread(M, true); this.stars(true); this.glass(true); }, // the user's pick: 3's thread, 5's stars landing as 25's kashida, glass over the times, the countdown rolls
       move() { if (this.st) this.st.col = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink') || this.st.col; }, frame(t) { this.threadAt(t); this.starsFrame(); },
@@ -1313,7 +1316,7 @@ const Journey = {
     const hd = `<div class="jsh-hd"><button class="jsh-nav" data-d="-1" aria-label="Previous day">${CHL.replace(/16/g, '20')}</button><div class="jsh-ti"><small>${rel}</small><h3 id="jsht">${wd}, ${dd} ${MONTHS_EN[mo - 1]}</h3><span class="ar" lang="ar">${h ? arNum(h.day) + ' ' + arMonth(h.monthAr) + ' ' + arNum(h.year) : ''}</span></div><button class="jsh-nav" data-d="1" aria-label="Next day">${CHR.replace(/16/g, '20')}</button></div>`;
     if (!D) c.innerHTML = hd + `<p class="jm-key" style="text-align:center;padding:30px 0">Times for this day are on their way…</p>`;
     else { const W = D.wall;
-      const rows = rowsFor(D).map(r => { const cur = today && M.cur === r, past = today && !cur && r.to <= M.utc && !r.marker;
+      const rows = rowsFor(D).map(r => { const cur = today && M.cur === r, past = today && !cur && r.to <= M.utc;
         return `<li class="${cur ? 'cur' : past ? 'past' : ''}"><span class="n">${EN[r.k]}<i lang="ar">${AR[r.k]}</i></span>` + (r.marker ? `<span class="ja">${T(r.main)}</span><span class="jq"></span>` : `<span class="ja">${T(r.adhan)}</span><span class="jq${r.khutbah ? ' kh' : ''}">${r.khutbah ? '<small>Khutbah</small>' + T(r.khutbah) : T(r.iq)}</span>`) + `</li>`; }).join('');
       const night = [['First ⅓', W.Firstthird], ['Midnight', W.Midnight], ['Last ⅓', W.Lastthird]].map(([n, m]) => `<li><span class="n">${n}</span><span class="ja">${T(m)}</span><span class="jq"></span></li>`).join('');
       c.innerHTML = hd + `<div class="jsh-strip">${this.strip(k, M.ok ? M : { st: {}, utc: 0 }, 'jss', false)}</div>
@@ -1342,7 +1345,7 @@ const Journey = {
         if (b.dataset.a === 'share') this.shareMenu(k); else if (b.dataset.a === 'copy') this.copyIt(k); else if (b.dataset.a === 'install') this.install(); else this.saveIt(k); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && f.classList.contains('on')) { e.stopImmediatePropagation(); this.fabClose(); } }, true); }
     this.dropPending(); const part = btn.dataset.part, r = btn.getBoundingClientRect(), up = part ? r.top > innerHeight - r.bottom : btn.dataset.dir !== 'down', yr = kind === 'year';
-    const map = 'https://www.google.com/maps/search/?api=1&amp;query=Sabeel+Muslim+Youth+%26+Community+Center%2C+36+Clarence+St%2C+Corner+Brook%2C+NL+A2H+6N2', ext = 'target="_blank" rel="noopener"';
+    const map = 'https://www.google.com/maps/dir/?api=1&amp;destination=48.96135307829145%2C-57.93020316715836', ext = 'target="_blank" rel="noopener"';
     const tiles = a => `<div class="jmn-r">${a.map(([act, l, ic]) => act.includes('/') ? `<a class="jmt" role="menuitem" href="${act}" ${ext}>${ic}<span>${l}</span></a>` : `<button class="jmt" role="menuitem" data-a="${act}">${ic}<span>${l}</span></button>`).join('')}</div>`;
     const mos = kind === 'months', many = yr || (mos && this.shPics() > 1);
     const pick = mos ? `<div class="jmn-seg" role="group" aria-label="Which months"><button data-sc="all" aria-pressed="${this.shAll}">Whole year ${this.shY}</button><button data-sc="pick" aria-pressed="${!this.shAll}">Choose months</button></div>
@@ -1386,7 +1389,7 @@ const Journey = {
   },
   shareClose() { const m = document.getElementById('jsm'); if (!m) return; m.classList.remove('on'); clearTimeout(this.smt); this.smt = setTimeout(() => { m.hidden = true; }, reduced ? 0 : 220); },
   shareData(kind) { // per view: the menu title, the full text, a short caption for pictures, the link, and the pictures (drawn on demand)
-    const M = model(nowUtc()), base = location.origin + location.pathname + '?c=' + C, site = 'Sabeel Masjid, Corner Brook', t12 = m => `${hm(m)} ${ap(m)}`;
+    const M = model(nowUtc()), base = location.origin + location.pathname, site = 'Sabeel Masjid, Corner Brook', t12 = m => `${hm(m)} ${ap(m)}`;
     const hEn = h => h ? `${h.day} ${HIJRI_EN[h.month - 1]} ${h.year}` : '', hAr = h => h ? arNum(h.day) + ' ' + arMonth(h.monthAr) + ' ' + arNum(h.year) : '';
     const foot = url => `All times are Corner Brook time.\nLive times: ${url}`, KEY = 'The first time on each line is the adhan.';
     const block = k => { const D = P[k]; if (!D) return null; // one prayer per line, so each line reads on its own on a narrow phone
@@ -1735,12 +1738,12 @@ const Journey = {
   sNavBind(el, step) { el.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => step(+b.dataset.sn)); const c = el.querySelector('.sp'); if (c) this.swipe(c, step); },
   renderSDay(M) {
     const el = document.getElementById('jp0'); if (!el) return; if (!M.ok) { el.innerHTML = unavailable(); return; }
-    const off = this.sdo || 0, k = shiftKey(M.st.key, off), D = P[k], today = !off, h = hijriFor(k), sy = el.scrollTop, mo = +k.slice(5, 7), dd = +k.slice(8);
+    const off = this.sdo || 0, k = shiftKey(M.st.key, off), D = P[k], today = !off, h = today && M.st.hijri ? M.st.hijri : hijriFor(k), sy = el.scrollTop, mo = +k.slice(5, 7), dd = +k.slice(8);
     const wd = D ? D.weekday : WDS[new Date(Date.UTC(+k.slice(0, 4), mo - 1, dd)).getUTCDay()], rel = today ? 'Today' : off === 1 ? 'Tomorrow' : off === -1 ? 'Yesterday' : '';
     const N = today ? nextOf(M) : null, logo = `assets/logo-${M.night ? 'gold' : 'ink'}.png`;
     let body = `<p class="sp-wait">Times for this day are on their way…</p>`;
     if (D) { const W = D.wall;
-      const rows = rowsFor(D).map(r => { const cur = today && M.cur === r, past = today && !cur && r.to <= M.utc && !r.marker;
+      const rows = rowsFor(D).map(r => { const cur = today && M.cur === r, past = today && !cur && r.to <= M.utc;
         return `<tr class="${cur ? 'now' : past ? 'past' : ''}"><td>${EN[r.k]}<span class="ar" lang="ar">${AR[r.k]}</span></td><td class="t">${T(r.marker ? r.main : r.adhan)}</td><td class="q">${r.marker ? '' : r.khutbah ? 'Khutbah ' + hm(r.khutbah) : MIH + hm(r.iq)}</td></tr>`; }).join('');
       const night = [['First ⅓ of the night', W.Firstthird], ['Midnight', W.Midnight], ['Last ⅓ of the night', W.Lastthird]].map(([n, m]) => `<tr class="nt"><td>${n}</td><td class="t">${T(m)}</td><td class="q"></td></tr>`).join('');
       body = `${N ? this.nextHTML(M, N) : ''}
