@@ -63,6 +63,8 @@ button { font: inherit; color: inherit; }
 #jdt.f29 .ey { transition: opacity .25s ease-out; } #jdt.f29.mv .ey { opacity: .35; transition-duration: .15s; }
 
 .melt { filter: blur(6px); opacity: .7; }
+#jd.mturn :is(.jb-e, .jd-at, .odo) { opacity: 0; } /* while the dial turns, only the name's stars stay in the next-prayer block; on #jd so a block rebuilt mid-turn stays hidden */
+#jdt :is(.jb-e, .jd-at, .odo) { transition: opacity .3s ease-out; }
 #jdt.f29 #jbf { transition: transform 1s linear, opacity .25s ease-out; } #jdt.f29.mv #jbf { opacity: .12; }
 #jdt.f29 .jb-l { transition: box-shadow .3s ease-out; z-index: 5; } /* above any glass: the flowing light stays visible */ #jdt.f29.mv .jb-l { box-shadow: 0 0 10px 1px rgba(243, 213, 147, .45); }
 #jdt.f29 .jb-l::after { content: ""; position: absolute; top: 0; bottom: 0; left: -150%; width: 300%; opacity: 0; pointer-events: none; transition: opacity .3s ease-out; animation: jbflow 1.5s linear infinite paused;
@@ -1195,7 +1197,7 @@ const Journey = {
     requestAnimationFrame(step); },
   odoRoll() { const o = this.odoEl; if (!o || reduced || !o.isConnected) return; o.querySelectorAll('.od > span').forEach((c, i) => { const d = c.d || 0; c.style.transition = 'none'; c.style.transform = 'translateY(0)'; void c.offsetWidth; // every digit rolls up from 0 to its value, one after another
       c.style.transition = `transform .95s cubic-bezier(.23, 1, .32, 1) ${120 + i * 45}ms`; c.style.transform = `translateY(${-d}em)`; setTimeout(() => { c.style.transition = ''; }, 1150 + i * 45); }); },
-  glass(on) { const els = [...document.querySelectorAll('#jdt .ledger .m, #jdt .ledger .q, #jdt .jb-e b, #jdt .jd-at b, #jdt .odo')]; // while the dial turns, the adhan and iqamah times and the countdown melt out of focus
+  glass(on) { const els = [...document.querySelectorAll('#jdt .ledger .m, #jdt .ledger .q')], jd = document.getElementById('jd'); if (jd) jd.classList.toggle('mturn', on && !reduced); // while the dial turns, the ledger times melt out of focus and the next prayer's adhan, iqamah and countdown fade out (.mturn), leaving only the name's stars
     if (on) { if (reduced) return; els.forEach(e => { e.style.transition = 'filter .25s ease-out, opacity .25s ease-out'; e.classList.add('melt'); }); return; }
     els.forEach(e => { e.style.transition = 'none'; e.classList.add('melt'); }); void document.body.offsetWidth; els.forEach(e => { e.style.transition = 'filter .35s ease-out, opacity .35s ease-out'; e.classList.remove('melt'); setTimeout(() => { e.style.transition = ''; }, 400); }); },
   thread(M, on) { const led = document.querySelector('#jdt .ledger'); if (!led) return; let l = led.querySelector('.jdth'), b = led.querySelector('.jdtb');
