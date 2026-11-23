@@ -63,8 +63,9 @@ button { font: inherit; color: inherit; }
 #jdt.f29 .ey { transition: opacity .25s ease-out; } #jdt.f29.mv .ey { opacity: .35; transition-duration: .15s; }
 
 .melt { filter: blur(6px); opacity: .7; }
-#jd.mturn :is(.jb-e, .jd-at, .odo) { opacity: 0; } /* while the dial turns, only the name's stars stay in the next-prayer block; on #jd so a block rebuilt mid-turn stays hidden */
-#jdt :is(.jb-e, .jd-at, .odo) { transition: opacity .3s ease-out; }
+#jd.mturn :is(.jd-next .ey, .jb-e, .jd-at, .odo, .ledger .m, .ledger .q) { opacity: 0; } /* while the dial turns, only the name's stars stay (no blur anywhere); on #jd so a block rebuilt mid-turn stays hidden */
+#jd.mstar .jd-next .row { opacity: 0; } /* the name stays hidden behind its stars, even if the block is rebuilt mid-turn */
+#jdt :is(.jd-next .ey, .jb-e, .jd-at, .odo, .ledger .m, .ledger .q) { transition: opacity .3s ease-out; }
 #jdt.f29 #jbf { transition: transform 1s linear, opacity .25s ease-out; } #jdt.f29.mv #jbf { opacity: .12; }
 #jdt.f29 .jb-l { transition: box-shadow .3s ease-out; z-index: 5; } /* above any glass: the flowing light stays visible */ #jdt.f29.mv .jb-l { box-shadow: 0 0 10px 1px rgba(243, 213, 147, .45); }
 #jdt.f29 .jb-l::after { content: ""; position: absolute; top: 0; bottom: 0; left: -150%; width: 300%; opacity: 0; pointer-events: none; transition: opacity .3s ease-out; animation: jbflow 1.5s linear infinite paused;
@@ -766,8 +767,15 @@ function nextOf(M) {
   const c = M.st.centre; if (!c) return null;
   const k = c.kind === 'khutbah' ? 'Jumuah' : c.n, ms = c.at - M.utc;
   if (c.kind === 'iqamah') { const row = (M.cur && M.cur.k === k) ? M.cur : null; return { kind: 'iqamah', k, ms, at: c.atMin, adhan: c.adhanMin, from: row ? row.from : c.at - 15 * MIN, to: c.at }; }
-  if (c.kind === 'adhan') return { kind: 'adhan', k, ms, at: c.atMin, iq: Logic.iqamahMinutes(c.atMin, k), tomorrow: c.adhanMin >= 1440 };
-  return { kind: c.kind, k, ms, at: c.atMin };
+  if (c.kind === 'khutbah') return { kind: c.kind, k, ms, at: c.atMin };
+  const r = M.cur, D = M.D;
+  if (r && r.k === 'Isha' && M.utc < r.to) return { kind: 'ishaEnd', k: 'Isha', ms: r.to - M.utc, at: r.toMin, fromK: 'Isha', from: r.from, fromMin: r.fromMin }; // after Isha's iqamah: the time left for Isha, to Midnight (the user's rule)
+  const L = r ? { fromK: r.k, from: r.from, fromMin: r.fromMin } // inside a prayer's time: from its adhan
+    : M.utc >= D.times.Midnight ? { fromK: 'Midnight', from: D.times.Midnight, fromMin: D.wall.Midnight }
+    : M.utc < D.times.Fajr ? (M.prev ? { fromK: 'Midnight', from: M.prev.times.Midnight, fromMin: M.prev.wall.Midnight } : {})
+    : { fromK: 'Sunrise', from: D.times.Sunrise, fromMin: D.wall.Sunrise }; // between prayer times: from the last event
+  if (c.kind === 'adhan') return { kind: 'adhan', k, ms, at: c.atMin, iq: Logic.iqamahMinutes(c.atMin, k), tomorrow: c.adhanMin >= 1440, ...L };
+  return { kind: c.kind, k, ms, at: c.atMin, ...L };
 }
 // ---------- sky palette (as buildSky/skyRGB in screen.js) ----------
 let SKY = [];
@@ -793,7 +801,7 @@ const CHL = '<svg class="chv" viewBox="0 0 24 24" width="16" height="16" aria-hi
 const MORE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g class="i1" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></g><g class="i2"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></g></svg>', ICOPY = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>', ISAVE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3.5v11M7.8 10.3 12 14.5l4.2-4.2M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', IPIC = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 17 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="15.5" cy="9" r="1.6" fill="currentColor"/></svg>', ITXT = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const IHEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>', IFB = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4a21 21 0 0 0-2.4-.1c-2.4 0-4 1.4-4 4.1v2.1H7.5v3h2.7V21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>', IIG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>', IINST = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v7M9 11.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', IMAP = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 21s6.5-6.1 6.5-11A6.5 6.5 0 0 0 5.5 10c0 4.9 6.5 11 6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>';
 const MINP = 'M4.8 17V8.6H9.2V17Z M3.2 8.6H10.8 M5.6 8.6V5.4H8.4V8.6 M5.6 5.4L7 1.6L8.4 5.4', MINR = `<svg class="mih" viewBox="0 0 14 18" role="img" aria-label="adhan"><path d="${MINP}"/></svg>`;
-const nmOf = N => N ? (N.kind === 'sunrise' ? 'Sunrise' : EN[N.k]) : '';
+const nmOf = N => N ? (N.kind === 'sunrise' ? 'Sunrise' : N.kind === 'ishaEnd' ? 'Midnight' : EN[N.k]) : '';
 function ledger(M) {
   const nx = M.st.centre;
   return `<div class="ledger" role="list" aria-label="Today's prayer times">` + M.rows.map(r => {
@@ -830,7 +838,7 @@ async function ensureDays(keys) {
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* memory only */ }
   P = Logic.prepareAll(store.days); return true;
 }
-function cdText(N) { return !N ? '' : N.kind === 'iqamah' ? `Iqamah ${EN[N.k]}` : N.kind === 'khutbah' ? 'Khutbah' : N.kind === 'sunrise' ? 'Sunrise' : EN[N.k]; }
+function cdText(N) { return !N ? '' : N.kind === 'iqamah' ? `Iqamah ${EN[N.k]}` : N.kind === 'khutbah' ? 'Khutbah' : N.kind === 'sunrise' ? 'Sunrise' : N.kind === 'ishaEnd' ? 'Isha ends' : EN[N.k]; }
 
 const hijriFor = key => { const h = P[shiftKey(key, HIJRI_OFFSET)]; return h ? h.hijri : null; }; // HIJRI_OFFSET comes from logic.js
 const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
@@ -910,7 +918,7 @@ const Journey = {
   get simple() { return this.vm === 'simple'; },
   brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=48.96135307829145%2C-57.93020316715836" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
   pageBrand(M) { return `<div class="sp-brand">${this.brand(`src="assets/logo-${M.night ? 'gold' : 'ink'}.png"`)}</div>`; },
-  vtog(row) { const t = `<div class="vt" data-on="${this.vm}" role="group" aria-label="View">${[['sky', 'Sky'], ['simple', 'Simple']].map(([v, l]) => `<button data-view="${v}" aria-pressed="${this.vm === v}">${l}</button>`).join('')}</div>`; return row ? `<div class="vt-row">${t}</div>` : t; },
+  vtog(row) { const t = `<div class="vt" data-on="${this.vm}" role="group" aria-label="View">${[['sky', 'Sky'], ['simple', 'List']].map(([v, l]) => `<button data-view="${v}" aria-pressed="${this.vm === v}">${l}</button>`).join('')}</div>`; return row ? `<div class="vt-row">${t}</div>` : t; },
   setView(v, btn) { if (v === (this.vPend || this.vm)) return; this.vPend = v;
     document.querySelectorAll('.vt').forEach(t => { t.dataset.on = v; t.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === v))); }); // the thumb slides first
     const swap = () => { this.vPend = null; if (v === this.vm) return; this.vm = v; try { localStorage.setItem('sabeel-view', v); } catch (e) { /* this visit only */ }
@@ -1059,7 +1067,7 @@ const Journey = {
   odoTick() { if (this.page !== 0 || !this.odoEl || !this.odoEl.isConnected || this.odoEl.closest('#jdt.mv')) return; const S = model(nowUtc() + (this.demo ? 0 : Math.round(this.off)) * MIN); if (!S.ok) return; const N = nextOf(S); if (!N) return; this.odoSet(N.ms + (this.demo ? 0 : Math.round(this.off)) * MIN); const bf = document.getElementById('jbf'); if (bf) bf.style.transform = `scaleX(${this.barF(S, N).toFixed(4)})`; },
   barF(S, N) { // share of the current wait that has passed: adhan → iqamah, or (before the adhan) the last event → the adhan
     if (N.kind === 'iqamah') return Math.min(1, Math.max(0, (S.utc - N.from) / (N.to - N.from)));
-    const at = S.utc + N.ms, st = Math.max(at - 6 * 3600e3, ...S.rows.flatMap(r => [r.from, r.to, r.iqUtc]).filter(v => v && v <= S.utc));
+    const at = S.utc + N.ms, st = N.from != null ? N.from : Math.max(at - 6 * 3600e3, ...S.rows.flatMap(r => [r.from, r.to, r.iqUtc]).filter(v => v && v <= S.utc));
     return Math.min(1, Math.max(0, (S.utc - st) / (at - st))); },
   odoSet(ms, snap) { // each digit is a strip 0–9–0 that rolls; counting down past 0 hops to the lower 0 first so it rolls one step, not nine
     const el = this.odoEl, up = ms < 0, sec = up ? Math.floor(-ms / 1000) : Math.ceil(ms / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
@@ -1158,12 +1166,12 @@ const Journey = {
     if (land) { top.classList.remove('mv'); const DZ = this.DFX[dfx]; if (DZ && DZ.land) DZ.land.call(this, M, N, Nd); }
   },
 
-  nextHTML(M, N) { return N ? `<div class="jd-next" role="status"><div class="ey">${N.kind === 'iqamah' ? 'Iqamah for' : N.kind === 'khutbah' ? 'Jumu‘ah · khutbah' : N.kind === 'sunrise' ? 'Fajr ends at' : N.tomorrow ? 'Next · tomorrow' : 'Next'}</div>
+  nextHTML(M, N) { return N ? `<div class="jd-next" role="status"><div class="ey">${N.kind === 'iqamah' ? 'Iqamah for' : N.kind === 'khutbah' ? 'Jumu‘ah · khutbah' : N.kind === 'sunrise' ? 'Fajr ends at' : N.kind === 'ishaEnd' ? 'Time left for Isha' : N.tomorrow ? 'Next · tomorrow' : 'Next'}</div>
         <div class="row"><h2>${N.kind === 'sunrise' ? 'Sunrise' : EN[N.k]}</h2><span class="ar" lang="ar">${AR[N.k]}</span></div>
-        ${this.br && (N.kind === 'adhan' || N.kind === 'iqamah') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' ? ' done' : ''}"><span>${MINR}Adhan</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${MIH}Iqamah</span><b>${T(N.kind === 'iqamah' ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', 'Sunrise', N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
+        ${N.kind !== 'khutbah' && (N.kind === 'iqamah' || N.fromK || N.kind === 'adhan') ? `<div class="jb"><div class="jb-e${N.kind === 'iqamah' || N.fromK ? ' done' : ''}"><span>${N.fromK ? (EN[N.fromK] && N.fromK !== 'Sunrise' ? MINR : '') + (EN[N.fromK] || N.fromK) : MINR + 'Adhan'}</span><b>${T(N.kind === 'iqamah' ? N.adhan : N.fromK ? N.fromMin : N.at)}</b></div><div class="jb-m"><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span><div class="jb-l"><i id="jbf"></i></div></div><div class="jb-e i"><span>${N.kind !== 'iqamah' && N.fromK ? (N.kind === 'adhan' ? MINR : '') + nmOf(N) : MIH + 'Iqamah'}</span><b>${T(N.kind === 'iqamah' || N.fromK ? N.at : N.iq)}</b></div></div></div>` : `<div class="jd-cdr"><div><span class="vh">in ${untilText(N.ms)}</span><span id="jodo"></span></div><div class="jd-at">${(N.kind === 'iqamah' ? [[MINR, 'Adhan', N.adhan, 1], [MIH, 'Iqamah', N.at]] : N.kind === 'adhan' ? [[MINR, 'Adhan', N.at], [MIH, 'Iqamah', N.iq]] : N.kind === 'khutbah' ? [[MINR, 'Adhan', (M.rows.find(r => r.k === 'Jumuah') || {}).adhan], [MIH, 'Khutbah', N.at]] : [['', nmOf(N), N.at]]).filter(a => a[2] != null).map(([ic, n, t, done]) => `<div${done ? ' class="done"' : ''}>${ic || '<span></span>'}<span>${n}</span><b>${T(t)}</b></div>`).join('')}</div></div></div>`}` : ''; }, // the next prayer: name, then adhan → countdown → iqamah (Sky's Now page and Simple's day card)
   DFX: { // the dial swipe: while it turns, a thread of light runs along the times, the name drifts as stars, the figures melt; on release the stars land as the name with its kashida
     29: { start(M) { this.osig = this.odoEl ? this.odoEl.dataset.sig : ''; this.thread(M, true); this.stars(true); this.glass(true); }, // the user's pick: 3's thread, 5's stars landing as 25's kashida, glass over the times, the countdown rolls
-      move() { if (this.st) this.st.col = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink') || this.st.col; }, frame(t) { this.threadAt(t); this.starsFrame(); },
+      move(M) { if (this.st) this.st.col = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink') || this.st.col; const hd = document.querySelector('#jdt .hd'); if (hd && M && M.st && hd.dataset.k !== M.st.key) { hd.dataset.k = M.st.key; const g = hd.querySelector('.greg'), h = hd.querySelector('.hij'); if (g) g.textContent = `${M.st.weekday}, ${M.st.date.replace(/ \d{4}$/, '')}`; if (h && M.st.hijri) h.textContent = M.st.hijri.text; } }, frame(t) { this.threadAt(t); this.starsFrame(); }, // the date follows the dial across midnight
       land() { if (this.st) this.st.col = getComputedStyle(document.getElementById('jd')).getPropertyValue('--jink') || this.st.col; this.thread(null, false); this.glass(false); this.starsK(); this.odoRoll(); const bf = document.getElementById('jbf'); if (bf && !reduced) bf.animate([{ transform: 'scaleX(0)' }, { transform: bf.style.transform || 'scaleX(0)' }], { duration: 950, delay: 120, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'backwards' }); } }, // the bar grows into its new place
   },
   kshMake(ar) { const s = ar.textContent, NJ = 'اأإآدذرزوؤءة', ok = [];
@@ -1186,7 +1194,7 @@ const Journey = {
     S.style.clipPath = `inset(-60% ${(w - jx - 1.5).toFixed(1)}px -60% ${jx.toFixed(1)}px)`; S.style.transformOrigin = `${(jx + 1.5).toFixed(1)}px 50%`; // ...and 1.5 px of the joining stroke is stretched across the gap
     return { ar, s, k0, jx, box, set(g) { L.style.transform = `translateX(${(-g).toFixed(2)}px)`; S.style.transform = `scaleX(${((g + 2.5) / 1.5).toFixed(3)})`; /* 1 px of overlap: no hairline seam */ }, done() { if (ar.isConnected) { ar.textContent = s; ar.removeAttribute('aria-label'); ar.style.position = ''; } } }; },
   kshRun(K, G, delay) { const t0 = performance.now() + delay; const step = now => { if (!K.ar.isConnected) return; const k = Math.min(1, Math.max(0, (now - t0) / 900)), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; K.set(G * (1 - e)); if (k < 1) requestAnimationFrame(step); else K.done(); }; requestAnimationFrame(step); },
-  starsK() { const S = this.st, row = document.querySelector('#jdt .jd-next .row'); if (!S || !row) return; row.style.transition = 'none'; row.style.opacity = '0'; // stars → the name with its Arabic stretched → the kashida draws in
+  starsK() { const S = this.st, row = document.querySelector('#jdt .jd-next .row'); document.getElementById('jd').classList.remove('mstar'); if (!S || !row) return; row.style.transition = 'none'; row.style.opacity = '0'; // stars → the name with its Arabic stretched → the kashida draws in
     const ar = row.querySelector('.ar'), G = ar ? Math.round(parseFloat(getComputedStyle(ar).fontSize) * .9) : 0, K = ar ? this.kshMake(ar) : null; if (K) K.set(G);
     const o = S.cv.getBoundingClientRect(), T = this.textPts(row, o.left, o.top, S.W, S.H, S.P.length, K ? { K, G } : null);
     S.P.forEach((p, i) => { const q = T.length ? T[i % T.length] : [p.x, p.y]; p.sx = p.x; p.sy = p.y; p.tx = q[0]; p.ty = q[1]; }); S.mode = 'gather'; const t0 = performance.now();
@@ -1197,9 +1205,7 @@ const Journey = {
     requestAnimationFrame(step); },
   odoRoll() { const o = this.odoEl; if (!o || reduced || !o.isConnected) return; o.querySelectorAll('.od > span').forEach((c, i) => { const d = c.d || 0; c.style.transition = 'none'; c.style.transform = 'translateY(0)'; void c.offsetWidth; // every digit rolls up from 0 to its value, one after another
       c.style.transition = `transform .95s cubic-bezier(.23, 1, .32, 1) ${120 + i * 45}ms`; c.style.transform = `translateY(${-d}em)`; setTimeout(() => { c.style.transition = ''; }, 1150 + i * 45); }); },
-  glass(on) { const els = [...document.querySelectorAll('#jdt .ledger .m, #jdt .ledger .q')], jd = document.getElementById('jd'); if (jd) jd.classList.toggle('mturn', on && !reduced); // while the dial turns, the ledger times melt out of focus and the next prayer's adhan, iqamah and countdown fade out (.mturn), leaving only the name's stars
-    if (on) { if (reduced) return; els.forEach(e => { e.style.transition = 'filter .25s ease-out, opacity .25s ease-out'; e.classList.add('melt'); }); return; }
-    els.forEach(e => { e.style.transition = 'none'; e.classList.add('melt'); }); void document.body.offsetWidth; els.forEach(e => { e.style.transition = 'filter .35s ease-out, opacity .35s ease-out'; e.classList.remove('melt'); setTimeout(() => { e.style.transition = ''; }, 400); }); },
+  glass(on) { const jd = document.getElementById('jd'); if (jd) jd.classList.toggle('mturn', on && !reduced); }, // while the dial turns only the name's stars stay: the next label, adhan, iqamah, countdown and ledger times fade out (.mturn), no blur
   thread(M, on) { const led = document.querySelector('#jdt .ledger'); if (!led) return; let l = led.querySelector('.jdth'), b = led.querySelector('.jdtb');
     if (!l) { l = document.createElement('i'); l.className = 'jdth'; b = document.createElement('i'); b.className = 'jdtb'; led.prepend(l, b); }
     this.thrEl = [l, b];
@@ -1225,8 +1231,8 @@ const Journey = {
       document.getElementById('jd').appendChild(cv); const x = cv.getContext('2d'); x.scale(dpr, dpr);
       const pts = this.textPts(row, r.left - pad, r.top - pad, W, H, 170);
       this.st = { cv, x, W, H, col: getComputedStyle(row.querySelector('h2')).color, lo: this.off, mode: 'drift', P: pts.map(([px, py]) => ({ x: px, y: py, dx: (Math.random() - .5) * 1.4, dy: (Math.random() - .5) * .9, sp: .5 + Math.random(), ph: Math.random() * 6.28 })) };
-      row.style.opacity = '0'; this.starsDraw(); return; }
-    const S = this.st; if (!S) return; row.style.transition = 'none'; row.style.opacity = '0'; const o = S.cv.getBoundingClientRect(), T = this.textPts(row, o.left, o.top, S.W, S.H, S.P.length);
+      row.style.opacity = '0'; document.getElementById('jd').classList.add('mstar'); this.starsDraw(); return; }
+    const S = this.st; document.getElementById('jd').classList.remove('mstar'); if (!S) return; row.style.transition = 'none'; row.style.opacity = '0'; const o = S.cv.getBoundingClientRect(), T = this.textPts(row, o.left, o.top, S.W, S.H, S.P.length);
     S.P.forEach((p, i) => { const q = T.length ? T[i % T.length] : [p.x, p.y]; p.sx = p.x; p.sy = p.y; p.tx = q[0]; p.ty = q[1]; }); S.mode = 'gather'; const t0 = performance.now();
     const step = now => { const k = Math.min(1, (now - t0) / 850), e = 1 - Math.pow(1 - k, 3); S.P.forEach(p => { p.x = p.sx + (p.tx - p.sx) * e; p.y = p.sy + (p.ty - p.sy) * e; }); this.starsDraw(S);
       if (k < 1) return requestAnimationFrame(step);
