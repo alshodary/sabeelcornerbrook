@@ -1338,7 +1338,7 @@ const Journey = {
     return `Last updated ${when} at ${hm(A.st.t)} ${ap(A.st.t)}`; },
   pn(fb) { return `<p class="fnote">All times are Corner Brook time.<br>${this.luText()}${fb ? `<a class="fb" href="${this.fbHref()}">Report a problem or suggest an idea</a>` : ''}</p>`; },
   fbHref() { // the view and device go in the email, so a bug can be found without asking
-    return 'mailto:mahmood.alshodary@gmail.com?subject=' + encodeURIComponent('Sabeel prayer times: a problem or an idea') + '&body=' + encodeURIComponent(`\n\n\n---\n${this.simple ? 'Simple' : 'Sky'} view · ${innerWidth}×${innerHeight}\n${navigator.userAgent}`); },
+    return 'mailto:info@sabeelcenter.ca?subject=' + encodeURIComponent('Sabeel prayer times: a problem or an idea') + '&body=' + encodeURIComponent(`\n\n\n---\n${this.simple ? 'Simple' : 'Sky'} view · ${innerWidth}×${innerHeight}\n${navigator.userAgent}`); },
   install() { if (this.bip) { const p = this.bip; this.bip = null; p.prompt(); p.userChoice.then(c => { if (c.outcome === 'accepted') this.toast('Installed. Sabeel is on your home screen now'); }).catch(() => {}); return; }
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     this.toast(!window.isSecureContext ? 'Installing needs the secure (https) version of the site' : ios ? 'In Safari, tap the Share button, then “Add to Home Screen”' : 'In your browser’s menu, tap “Install app” or “Add to Home screen”', true); },
