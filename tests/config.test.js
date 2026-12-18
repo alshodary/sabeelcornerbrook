@@ -34,3 +34,15 @@ test('the AlAdhan query, coordinates and masjid rules are written only in core/c
   var settings = /api\.aladhan\.com\/v1|48\.961353|57\.930203|latitudeAdjustmentMethod=|calendarMethod=|\bvar (HIJRI_OFFSET|ISHA_IQAMAH_EARLIEST|SALAH_MINUTES|KHUTBAH_MINUTES|DST_CHANGE_HOUR|DST_OFFSET)\b/;
   files.forEach(function (f) { var m = settings.exec(fs.readFileSync(path.join(root, f), 'utf8')); assert.strictEqual(m && m[0], null, f + ' has its own copy of a setting'); });
 });
+
+test("Fajr's iqamah is the first quarter hour at least 10 minutes after the adhan; the other prayers keep 5", function () {
+  var m = function (h, mi) { return h * 60 + mi; };
+  assert.strictEqual(CFG.IQAMAH_MIN_MINUTES.Fajr, 10);
+  [[m(6, 20), m(6, 30)], [m(6, 21), m(6, 45)], [m(6, 25), m(6, 45)], [m(6, 15), m(6, 30)], [m(6, 32), m(6, 45)], [m(6, 36), m(7, 0)]].forEach(function (x) {
+    assert.strictEqual(L.iqamahMinutes(x[0], 'Fajr'), x[1], 'Fajr adhan ' + x[0]);
+  });
+  assert.strictEqual(L.iqamahMinutes(m(14, 25), 'Asr'), m(14, 30)); // exactly 5 minutes is still enough for the others
+  assert.strictEqual(L.iqamahMinutes(m(14, 26), 'Dhuhr'), m(14, 45));
+  var s = L.compute(Date.parse('2026-11-12T05:56:00-03:30'), P); // 12 Nov: Fajr 5:55, so iqamah 6:15 (5:55 + 10 = 6:05, next quarter 6:15); it was 6:00
+  assert.deepStrictEqual([s.phase, s.centre.atMin], ['iqamah', m(6, 15)]);
+});

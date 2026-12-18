@@ -17,6 +17,7 @@ var SabeelConfig = (function () {
     CALENDAR_METHOD: 'HJCoSA',     // AlAdhan's Hijri calendar
 
     // The masjid's rules
+    IQAMAH_MIN_MINUTES: { Fajr: 10, Dhuhr: 5, Asr: 5, Maghrib: 5, Isha: 5 }, // iqamah: the first quarter hour (:00, :15, :30, :45) at least this long after the adhan (Fajr 10 from 2026-12-18, was 5)
     HIJRI_OFFSET: 0,                                      // set to +1 or -1 when the community's start of month differs from AlAdhan
     SALAH_MINUTES: { Fajr: 7, Dhuhr: 5, Asr: 5, Maghrib: 7, Isha: 10 }, // how long the TV shows "salah in progress"
     JUMUAH_SALAH_MINUTES: 5,

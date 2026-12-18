@@ -20,8 +20,8 @@ var Logic = (function () {
     return { utc: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - off * MIN, offset: off, wall: +m[4] * 60 + +m[5], key: keyOf(+m[1], +m[2], +m[3]) };
   }
 
-  function iqamahMinutes(adhan, prayer) { // first quarter hour at least 5 min after the adhan; Isha's never before ISHA_IQAMAH_EARLIEST
-    var q = Math.ceil((adhan + 5) / 15) * 15, day = adhan - (((adhan % 1440) + 1440) % 1440); // day: minutes may be shifted a day back or forward
+  function iqamahMinutes(adhan, prayer) { // first quarter hour at least IQAMAH_MIN_MINUTES after the adhan (5 when no prayer is named); Isha's never before ISHA_IQAMAH_EARLIEST
+    var gap = C().IQAMAH_MIN_MINUTES[prayer] || 5, q = Math.ceil((adhan + gap) / 15) * 15, day = adhan - (((adhan % 1440) + 1440) % 1440); // day: minutes may be shifted a day back or forward
     return prayer === 'Isha' ? Math.max(q, day + C().ISHA_IQAMAH_EARLIEST) : q;
   }
 
