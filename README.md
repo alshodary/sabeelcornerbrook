@@ -50,16 +50,10 @@ One rule shapes the design: **a wrong prayer time is worse than no prayer time.*
 
 - **24-hour dial** with every prayer and iqamah time, the daylight or night remaining, and a countdown.
 - **Schedule-driven screens:** iqamah countdown, "salah in progress", post-prayer remembrances, and a still screen during the Friday khutbah.
-- **Year view** that alternates with the dial and charts prayer times and daylight across the year.
+- **Prayer panel** that alternates with the dial (panel 60 s, dial 20 s): one glass table of today's times, the next prayer on its own sky band.
 - **Rotating notices** chosen by Hijri month, weekday and occasion, plus animated donation posters with QR codes.
 - **Unattended operation:** it retries failed downloads, and reloads itself on a new day or a new release, never during a prayer.
 
-<details>
-<summary>TV year view</summary>
-
-![TV year view: each column is one day, coloured from night through dawn, day and dusk](docs/screenshots/tv-year.jpg)
-
-</details>
 
 ## Architecture
 
@@ -110,7 +104,7 @@ Each app follows the same steps:
 │   ├── posters.js           Animated donation posters (generated)
 │   ├── version.txt          Replaced at build time; a change makes the TV reload
 │   ├── assets/              Fonts and logos
-│   └── dev/debug.js         Testing panel; never in the build
+│   └── dev/debug.js         Testing panel, loaded only with ?debug
 ├── functions/index.js       Cloudflare Pages Function: the device router for /
 ├── scripts/build.mjs        Builds dist/ (see Build)
 ├── tests/                   Node tests for the rules, settings and router; never in the build
@@ -159,10 +153,10 @@ Useful URL parameters:
 |---|---|
 | `/?device=tv` or `/?device=app` | Choose the app instead of letting the router guess |
 | `/tv/?now=2026-12-18T12:40:00-03:30` | Show the TV as of that moment (here, during a Friday khutbah) |
-| `/tv/?view=year` | Hold the TV's year view |
+| `/tv/?view=panel`, `/tv/?view=dial` | Hold the TV's prayer panel or sky dial |
 | `/tv/?nav=1` | Show a small link from the TV to the web app |
 
-**TV testing panel.** `/tv/?debug` loads `tv/dev/debug.js`, which isn't in the build. Serve the repository itself instead of `dist/` (for example `python -m http.server`) and open `/tv/?debug`.
+**TV testing panel.** Add `?debug` to the address (`/?debug` or `/tv/?debug`, locally or on the live site) to load `tv/dev/debug.js`. Without it the file is never loaded.
 
 ## Testing
 
@@ -186,7 +180,7 @@ The apps themselves have no automated UI tests in this repository. Check them in
 
 | In `dist/` | From |
 |---|---|
-| `app/`, `tv/`, `core/` | `webapp/`, `tv/`, `core/`, without `dev/` folders or dotfiles |
+| `app/`, `tv/`, `core/` | `webapp/`, `tv/`, `core/`, without dotfiles; `tv/dev/debug.js` is the only `dev/` file copied |
 | `tv/version.txt` | A hash of `core/` and `tv/`. Any change to either makes running TVs reload at the next safe moment |
 | `_routes.json` | Runs the router only for `/`; everything else is served as static files |
 | `robots.txt` | Allows all crawlers. `/app/` is the canonical, indexable page; `/tv/` is `noindex` |

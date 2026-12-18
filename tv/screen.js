@@ -57,10 +57,11 @@ function faceInk(m, t, night) { // the Arabic names sit on the sky with about 30
 }
 function skyBand(r, w, m0, m1) { var s = ''; for (var m = m0; m < m1; m += 5) s += '<path d="' + arc(m, Math.min(m + 5.8, m1), r) + '" fill="none" stroke="' + css(skyRGB(m + 2.5)) + '" stroke-width="' + w + '"/>'; return s; }
 
-var starsFull = null;
-function drawStars(full) { // the full star field with the Milky Way, painted once; kept clear of the dial and card unless they are hidden
-  if (starsFull === full) return; starsFull = full;
-  var cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1070; // handed over as a picture: a live canvas would be one more full-screen layer for the TV to blend every frame
+var starsMode = null, starsPic = {};
+function drawStars(mode) { // the full star field with the Milky Way, painted once per mode; kept clear of the card and, behind the dial, of the dial. 'full': nothing hidden
+  if (starsMode === mode) return; starsMode = mode;
+  if (starsPic[mode]) { $('stars').src = starsPic[mode]; return; } // each picture is painted once and kept: the view changes every minute or so
+  var full = mode === 'full', cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1070; // handed over as a picture: a live canvas would be one more full-screen layer for the TV to blend every frame
   var g = cv.getContext('2d'), sd = 29, COL = ['#ffffff', '#ffffff', '#ffe9c8', '#cfe0ff'];
   function rn() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
   g.save(); g.translate(960, 535); g.rotate(-24 * Math.PI / 180); g.scale(1300, 210);
@@ -72,12 +73,12 @@ function drawStars(full) { // the full star field with the Milky Way, painted on
     if (k % 2) { var u = rn() * 2600 - 1300, v = (rn() + rn() + rn() - 1.5) * 150, th = -24 * Math.PI / 180; x = 960 + u * Math.cos(th) - v * Math.sin(th); y = 535 + u * Math.sin(th) + v * Math.cos(th); }
     if (x < 0 || x > 1920 || y < 0 || y > 1070) continue;
     if (!full && x > 1240 && x < 1890 && y > 180 && y < 1040) continue;
-    if (!full && Math.sqrt((x - 620) * (x - 620) + (y - 565) * (y - 565)) < R * K + 12) continue;
+    if (mode === 'dial' && Math.sqrt((x - 620) * (x - 620) + (y - 565) * (y - 565)) < R * K + 12) continue;
     var bright = sz > .965, r = bright ? 1.7 + rn() * .9 : .55 + sz * sz * 1.05;
     g.globalAlpha = bright ? .95 : .3 + sz * .55; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     if (bright) { g.globalAlpha = .45; g.strokeStyle = col; g.lineWidth = .7; g.beginPath(); g.moveTo(x, y - 8); g.lineTo(x, y + 8); g.moveTo(x - 8, y); g.lineTo(x + 8, y); g.stroke(); }
   }
-  $('stars').src = cv.toDataURL();
+  $('stars').src = starsPic[mode] = cv.toDataURL();
 }
 
 var lastSky = null;
@@ -449,7 +450,6 @@ function fetchMonth(y, m) {
   });
 }
 function loadData() {
-  loadYear(new Date(nowUtc() - 3.5 * 3600000).getUTCFullYear()); // the local year (Newfoundland is 2:30 to 3:30 behind UTC)
   var now = nowUtc(), from = new Date(now - 30 * 3600000), to = new Date(now + 8 * 86400000), months = {}; // yesterday through the coming Friday, whatever the offset
   [from, to].forEach(function (d) { months[d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1)] = 1; });
   Promise.all(Object.keys(months).map(function (k) {
@@ -468,188 +468,109 @@ function loadData() {
 }
 
 
-// ---- the year view (prototype T): alternates with the sky dial on the left; see CLAUDE.md, "The year view" ----
-var DIAL_SECONDS = 60, YEAR_SECONDS = 20; // how long each shows in turn
-var YEAR_HOLD_MIN = 3;                    // the dial stays from this many minutes before an adhan (or the khutbah) until its iqamah
-var YEAR_KEY = 'sabeel-prayer-year-v3', YEAR_REFRESH_DAYS = 30; // v3: the Hijri date (with its year) and the thirds of the night for each day
-try { localStorage.removeItem('sabeel-prayer-year-v1'); localStorage.removeItem('sabeel-prayer-year-v2'); } catch (e) { /* nothing to tidy */ }
-var FORCE_YEAR = /[?&]view=year/.test(location.search); // testing only: hold the year view
-var yearData = null, yearOn = false, viewSwitchAt = 0, yearDrawn = null, yearDay = null, yearMin = null;
-try { yearData = JSON.parse(localStorage.getItem(YEAR_KEY)); } catch (e) { /* no storage: fetched below */ }
-function monthMayEnd(Y) { // today is the 29th of Sha'ban, Ramadan, Dhu al-Qa'dah or Dhu al-Hijjah: whether the month ends tonight depends on the moon
-  var di = dayOfYear(new Date(nowUtc() - 3.5 * 3600000).toISOString().slice(0, 10)), v = Y.H[di + SabeelConfig.HIJRI_OFFSET] || 0, m = Math.floor(v / 100) % 100;
-  return v % 100 === 29 && (m === 8 || m === 9 || m === 11 || m === 12);
+// ---- the prayer panel (prototype EN): alternates with the sky dial; see CLAUDE.md ----
+var PANEL_SECONDS = 60, DIAL_SECONDS = 20; // how long each shows in turn: the panel is the main view, the dial the shorter one (maintainer, 2026-12-18)
+var PANEL_HOLD_MIN = 3;                   // the panel stays from this many minutes before an adhan (or the khutbah) to this many after it, and for the last this many before an iqamah
+var FORCE_VIEW = (/[?&]view=(panel|dial)/.exec(location.search) || [])[1] || null; // testing only: ?view=panel or ?view=dial, or the debug panel's button
+try { localStorage.removeItem('sabeel-prayer-year-v1'); localStorage.removeItem('sabeel-prayer-year-v2'); localStorage.removeItem('sabeel-prayer-year-v3'); } catch (e) { /* the year view's stored data (about 545 KB), no longer used */ }
+var panelOn = false, viewSwitchAt = 0, panelKey = null;
+function panelHold(st, now) { // near each moment the panel stays: its countdown is the clearest thing on the screen
+  var c = st.centre, near = PANEL_HOLD_MIN * MIN;
+  return !!c && ((c.kind !== 'sunrise' && c.at - now <= near) || (st.phase === 'iqamah' && now - st.phaseFrom < near));
 }
-function loadYear(y) { // the whole Gregorian year in one AlAdhan request, kept as wall-clock minutes per day; refreshed monthly
-  if (yearData && yearData.y === y && Date.now() - yearData.fetched < YEAR_REFRESH_DAYS * 86400000 && !(monthMayEnd(yearData) && Date.now() - yearData.fetched > 6 * 3600000)) return; // on a 29th the month may end tonight, so the Hijri dates are fetched again, first thing in the morning (at most every 6 h)
-  fetch(API + y + PARAMS).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) {
-    if (j.code !== 200 || !j.data) throw new Error('bad response');
-    var raw = {}, n = 0;
-    for (var m = 1; m <= 12; m++) (j.data[m] || []).forEach(function (e) { var d = Logic.compactDay(e); if (!d) throw new Error('invalid day'); raw[d.date] = d; n++; });
-    var days = Logic.prepareAll(raw), keys = Object.keys(days).sort();
-    var leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
-    if (n !== (leap ? 366 : 365) || keys.length !== n) throw new Error('incomplete year'); // a year with any bad day is refused whole, like a month
-    var out = { y: y, fetched: Date.now(), F: [], S: [], D: [], A: [], M: [], I: [], N: [], T1: [], T3: [], H: [] };
-    keys.forEach(function (k) { var w = days[k].wall; out.F.push(w.Fajr); out.S.push(w.Sunrise); out.D.push(w.Dhuhr); out.A.push(w.Asr); out.M.push(w.Maghrib); out.I.push(w.Isha); out.N.push(w.Midnight); out.T1.push(w.Firstthird); out.T3.push(w.Lastthird); var hd = days[k].hijri; out.H.push(hd.year * 10000 + hd.month * 100 + hd.day); }); // H: AlAdhan's Hijri date, as 14470905 for 5 Ramadan 1447
-    yearData = out; yearDrawn = null;
-    try { localStorage.setItem(YEAR_KEY, JSON.stringify(out)); } catch (e) { /* keep it in memory */ }
-  }).catch(function () { /* the dial alone keeps showing; loadData tries again on its next run */ });
+function chooseView(st, now, na, full) { // the panel for PANEL_SECONDS, the dial for DIAL_SECONDS
+  var can = !na && !full && !!st.key && !!PREPARED[st.key];
+  if (FORCE_VIEW) { panelOn = can && FORCE_VIEW === 'panel'; return; }
+  if (!can) { panelOn = false; viewSwitchAt = 0; return; }
+  if (!viewSwitchAt) { panelOn = true; viewSwitchAt = now + PANEL_SECONDS * 1000; } // a fresh page opens on the panel, the main view
+  if (panelHold(st, now)) { panelOn = true; viewSwitchAt = now + PANEL_SECONDS * 1000; } // after the hold, the panel still gets its full turn
+  else if (now >= viewSwitchAt) { panelOn = !panelOn; viewSwitchAt = now + (panelOn ? PANEL_SECONDS : DIAL_SECONDS) * 1000; }
 }
-function dayOfYear(key) { var p = key.split('-'); return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(+p[0], 0, 1)) / 86400000); }
-function yearHold(st, now) { // the dial stays near each moment: 3 min before an adhan (or the khutbah) to 3 min after it, the last 3 min before an iqamah, and adhkar (they live on the card, which the year view hides)
-  var c = st.centre, near = YEAR_HOLD_MIN * MIN;
-  return !c || st.phase === 'adhkar' || (c.kind !== 'sunrise' && c.at - now <= near) || (st.phase === 'iqamah' && now - st.phaseFrom < near);
-}
-function chooseView(st, now, na, full) { // the dial for DIAL_SECONDS, the year for YEAR_SECONDS, never while the dial is needed
-  var can = !na && !full && st.key && yearData && yearData.y === +st.key.slice(0, 4) && !yearHold(st, now);
-  if (FORCE_YEAR) { var have = !na && !full && st.key && yearData && yearData.y === +st.key.slice(0, 4); if (have && !yearOn) renderYear(st); yearOn = !!have; return; } // testing only: ?view=year or the debug panel's button; ignores the hold-back
-  if (!viewSwitchAt) viewSwitchAt = now + DIAL_SECONDS * 1000;
-  if (yearOn && !can) { yearOn = false; viewSwitchAt = now + DIAL_SECONDS * 1000; }
-  else if (now >= viewSwitchAt) {
-    if (yearOn) { yearOn = false; viewSwitchAt = now + DIAL_SECONDS * 1000; }
-    else if (can) { yearOn = true; viewSwitchAt = now + YEAR_SECONDS * 1000; renderYear(st); }
-    else viewSwitchAt = now + 15000; // held back: look again shortly
-  }
-}
-var YW = 1560, YH = 640; // the year view has the whole screen; keep in step with #ychart and friends in style.css and the canvas in index.html
-function yY(m) { return ((m % 1440) + 1440) % 1440 / 1440 * YH; }
-function drawYear(night, today) { // painted once a day per theme onto a canvas: the TV moves it as one flat picture; the labels say how to read it
-  var Y = yearData, n = Y.F.length, kx = YW / n, g = $('ycanvas').getContext('2d'), gold = colours(night).gold, R = 18;
-  g.clearRect(0, 0, YW, YH);
-  g.save(); g.beginPath(); // rounded corners, painted in: no clipping work for the TV while it moves
-  g.moveTo(R, 0); g.arcTo(YW, 0, YW, YH, R); g.arcTo(YW, YH, 0, YH, R); g.arcTo(0, YH, 0, 0, R); g.arcTo(0, 0, YW, 0, R); g.closePath(); g.clip();
-  // each day is a sky: night, first light at Fajr, the colours of sunrise, the bright day peaking at Dhuhr, sunset at Maghrib, dusk to Isha
-  var NIGHT = '#0b1233', FIRST = '#28306c', ROSE = '#8d5b8f', RISE = '#f0a07c', DAY1 = '#f7dcae', NOON = '#fdf3d8', SET = '#ec8c60', DUSK = '#7a3e74';
-  for (var d = 0; d < n; d++) {
-    var x = Math.floor(d * kx), w = Math.floor((d + 1) * kx) - x + 1, F = Y.F[d], S = Y.S[d], Dh = Y.D[d], M = Y.M[d], I = Y.I[d];
-    var gr = g.createLinearGradient(0, 0, 0, YH);
-    [[0, NIGHT], [F, FIRST], [(F + S) / 2, ROSE], [S, RISE], [Math.min(S + 45, Dh - 1), DAY1], [Dh, NOON], [Math.max(M - 45, Dh + 1), DAY1], [M, SET], [(M + I) / 2, DUSK], [I, FIRST], [Math.min(I + 60, 1439), NIGHT], [1440, NIGHT]].forEach(function (s) { gr.addColorStop(Math.min(1, Math.max(0, s[0] / 1440)), s[1]); });
-    g.fillStyle = gr; g.fillRect(x, 0, w, YH);
-  }
-  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } // the same stars every time
-  g.fillStyle = '#fff';
-  for (var k = 0; k < 1300; k++) { // same density as before on the larger chart
-    var sx = rnd() * YW, sy = rnd() * YH, sd = Math.min(n - 1, Math.floor(sx / kx)), m = sy / YH * 1440, r = rnd();
-    if (m > Y.F[sd] - 25 && m < Y.I[sd] + 25) continue; // only in the night
-    g.globalAlpha = .25 + r * .6; g.fillRect(sx, sy, r > .92 ? 2 : 1.2, r > .92 ? 2 : 1.2);
-  }
-  function hij(d) { var v = Y.H[d + SabeelConfig.HIJRI_OFFSET]; return v || 0; } // the community's Hijri date for day d, as the screen shows it
-  function hmo(v) { return Math.floor(v / 100) % 100; }
-  function arN(v) { return String(v).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); }); }
-  var ram0 = -1, ram1 = -1, eids = [], cm = hmo(hij(today)), ramStrong = cm === 8 || cm === 9; // Ramadan is lit fully only in Sha'ban and Ramadan; otherwise it is muted like the sacred months
-  for (var dh = 0; dh < n; dh++) { var hv = hij(dh); if (hmo(hv) === 9) { if (ram0 < 0) ram0 = dh; ram1 = dh; } if (hv % 10000 === 1001) eids.push([dh, 'Eid al-Fitr']); if (hv % 10000 === 1210) eids.push([dh, 'Eid al-Adha']); }
-  if (ram0 >= 0 && ramStrong) { g.fillStyle = 'rgba(255,232,180,.13)'; g.fillRect(ram0 * kx, 0, (ram1 - ram0 + 1) * kx, YH); } // Ramadan: the whole month lightly lit
-  if (ram0 >= 0 && ramStrong) { g.fillStyle = '#e0b45c'; g.fillRect(ram0 * kx, 0, (ram1 - ram0 + 1) * kx, 4); g.strokeStyle = 'rgba(224,180,92,.55)'; g.lineWidth = 1.2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(ram0 * kx + .5, 0); g.lineTo(ram0 * kx + .5, YH); g.moveTo((ram1 + 1) * kx - .5, 0); g.lineTo((ram1 + 1) * kx - .5, YH); g.stroke(); g.setLineDash([]); } // Ramadan: a gold edge under its ribbon, its first and last days marked
-  function sacred(v) { var m = hmo(v); return m === 1 || m === 7 || m === 11 || m === 12 || (m === 9 && !ramStrong); } // Muharram, Rajab, Dhu al-Qa'dah, Dhu al-Hijjah
-  for (var s0 = 0; s0 < n;) { // the sacred months: a fainter wash and a thin edge, quieter than Ramadan's
-    if (!sacred(hij(s0))) { s0++; continue; }
-    var s1 = s0; while (s1 + 1 < n && sacred(hij(s1 + 1))) s1++;
-    g.fillStyle = 'rgba(255,232,180,.13)'; g.fillRect(s0 * kx, 0, (s1 - s0 + 1) * kx, YH);
-    g.fillStyle = 'rgba(224,180,92,.7)'; g.fillRect(s0 * kx, 0, (s1 - s0 + 1) * kx, 3);
-    s0 = s1 + 1;
-  }
-  g.strokeStyle = 'rgba(224,180,92,.5)'; g.lineWidth = 1.4;
-  eids.forEach(function (e) { var ex = e[0] * kx + kx / 2; g.beginPath(); g.moveTo(ex, 0); g.lineTo(ex, YH); g.stroke(); });
-  g.setLineDash([]);
-  g.globalAlpha = .13; g.strokeStyle = '#fff'; g.lineWidth = 1; // months, faintly
-  var LEN = [31, (n === 366 ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], start = 0, axes = '', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  for (var mo = 0; mo < 12; mo++) { var mx = Math.round(start * kx) + .5; if (mo) { g.beginPath(); g.moveTo(mx, 0); g.lineTo(mx, YH); g.stroke(); } axes += '<div class="m" style="left:' + ((start + LEN[mo] / 2) * kx).toFixed(0) + 'px">' + MON[mo] + '</div>'; start += LEN[mo]; }
-  g.globalAlpha = 1;
-  function path(key) { g.beginPath(); for (var d2 = 0; d2 < n; d2++) { var v = yY(Y[key][d2]), pv = d2 ? yY(Y[key][d2 - 1]) : v, x2 = d2 * kx + kx / 2; if (!d2 || Math.abs(v - pv) > 30) g.moveTo(x2, v); else g.lineTo(x2, v); } } // breaks at a clock change or past 12 AM
-  g.lineCap = 'round';
-  path('D'); g.setLineDash([6, 5]); g.strokeStyle = '#b07a2a'; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]); // Dhuhr and Asr: the same plain dashed line
-  path('A'); g.setLineDash([6, 5]); g.strokeStyle = '#b07a2a'; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]);
-  path('N'); g.setLineDash([2, 5]); g.strokeStyle = 'rgba(241,234,214,.75)'; g.lineWidth = 1.8; g.stroke(); g.setLineDash([]);
-  path('S'); g.strokeStyle = 'rgba(255,214,160,.55)'; g.lineWidth = 1.2; g.stroke(); path('M'); g.stroke(); // sunrise and Maghrib: the horizon
-  path('T1'); g.setLineDash([5, 4]); g.strokeStyle = 'rgba(190,198,255,.85)'; g.lineWidth = 1.5; g.stroke(); path('T3'); g.stroke(); g.setLineDash([]); // the first and last thirds of the night
-  path('F'); g.setLineDash([1, 4]); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.4; g.stroke(); path('I'); g.stroke(); g.setLineDash([]); // Fajr and Isha: where the light begins and ends
-  g.restore();
-  g.strokeStyle = gold; g.globalAlpha = .5; g.lineWidth = 1.5; g.beginPath(); // a thin gold rim
-  g.moveTo(R, .75); g.arcTo(YW - .75, .75, YW - .75, YH - .75, R); g.arcTo(YW - .75, YH - .75, .75, YH - .75, R); g.arcTo(.75, YH - .75, .75, .75, R); g.arcTo(.75, .75, YW - .75, .75, R); g.closePath(); g.stroke(); g.globalAlpha = 1;
-  for (var h = 0; h <= 24; h += 3) axes += '<div class="h" style="top:' + (h / 24 * YH).toFixed(0) + 'px">' + (h % 24 === 0 ? '12 AM' : h === 12 ? 'Noon' : (h % 12) + (h < 12 ? ' AM' : ' PM')) + '</div>';
-  // the Hijri year as a ribbon over the chart; a month cut short at either end of the year keeps its colour but not its name
-  var HM = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
-  for (var a0 = 0; a0 < n;) {
-    var mth = hmo(hij(a0)), a1 = a0; while (a1 + 1 < n && hmo(hij(a1 + 1)) === mth) a1++;
-    var wpx = (a1 - a0 + 1) * kx;
-    if (mth) axes += '<div class="hm' + (mth === 9 && ramStrong ? ' rm' : '') + (sacred(hij(a0)) ? ' sm' : '') + (today >= a0 && today <= a1 ? ' cur' : '') + '" style="left:' + (a0 * kx + 1).toFixed(1) + 'px;width:' + Math.max(0, wpx - 2).toFixed(1) + 'px">' + HM[mth - 1] + (mth === 1 ? ' <span class="y">' + arN(Math.floor(hij(a0) / 10000)) + '</span>' : '') + '</div>';
-    a0 = a1 + 1;
-  }
-  if (hij(0)) axes += '<div class="hy">' + arN(Math.floor(hij(0) / 10000)) + ' هـ</div>';
-  eids.forEach(function (e) { axes += '<div class="eid" style="left:' + (e[0] * kx + kx / 2).toFixed(0) + 'px;top:' + (yY(Y.S[e[0]]) + (yY(Y.D[e[0]]) - yY(Y.S[e[0]])) * .15 + 14).toFixed(0) + 'px">' + e[1] + '</div>'; });
-  // the bands named where they are, in a column well away from today and its panel
-  var bc = Math.round(n * (Math.abs(today / n - .1) > Math.abs(today / n - .75) ? .1 : .75)), bx = (bc * kx).toFixed(0), ink = '#3a2f1f';
-  [[Y.F[bc], Y.S[bc], 'Dawn <small>Fajr to sunrise</small>', '#fff'], [Y.M[bc], Y.I[bc], 'Dusk <small>Maghrib to Isha</small>', '#fff']].forEach(function (b) {
-    axes += '<div class="band" style="left:' + bx + 'px;top:' + ((yY(b[0]) + (b[1] >= 1440 ? YH : yY(b[1]))) / 2).toFixed(0) + 'px;color:' + b[3] + '">' + b[2] + '</div>';
+
+var ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'], NAVY = [16, 19, 42];
+function dayAfter(D) { var d = new Date(Date.UTC(D.y, D.m - 1, D.d + 1)); return PREPARED[d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate())] || null; }
+// the six rows. After Isha's iqamah the whole panel turns to tomorrow, so the night shows what is coming instead of a list of finished prayers
+function panelRows(st) {
+  var D = PREPARED[st.key], nextN = st.centre ? st.centre.n : null, T = nextN === 'Fajr' && st.t > 720 ? dayAfter(D) : null, day = T || D, out = {};
+  ORDER.forEach(function (p) {
+    var r = { en: p, ar: AR[p], adhan: day.wall[p], iq: p === 'Sunrise' ? null : Logic.iqamahMinutes(day.wall[p], p) };
+    if (p === 'Dhuhr' && st.fri.look) { r.en = JUMUAH_EN; r.ar = AR.Jumuah; r.adhan = st.fri.khMin; r.iq = null; }
+    var ends = r.iq !== null ? r.iq : r.adhan;
+    if (p === 'Dhuhr' && st.fri.look && st.t >= D.wall.Maghrib) { ends = Infinity; r.tmw = !T; } // Thursday evening: tomorrow's khutbah is still ahead, among today's finished prayers
+    r.state = p === nextN ? 'next' : !T && st.t >= ends ? 'past' : 'soon'; // only one band is ever lit
+    out[p] = r;
   });
-  [['T3', 'Last third'], ['S', 'Sunrise'], ['D', 'Dhuhr'], ['A', 'Asr'], ['T1', 'First third'], ['N', 'Midnight']].forEach(function (l) {
-    var t = l[0] === 'D' || l[0] === 'A' ? '' : '<b>' + hm(Y[l[0]][today]) + (((Y[l[0]][today] % 1440) + 1440) % 1440 < 720 ? ' AM' : ' PM') + '</b>';
-    axes += '<div class="line' + (t ? ' sd' : '') + '" style="top:' + yY(Y[l[0]][n - 1]).toFixed(0) + 'px">' + l[1] + t + '</div>';
-  });
-  for (var d3 = 1; d3 < n; d3++) { var jump = Y.D[d3] - Y.D[d3 - 1]; if (Math.abs(jump) > 30) axes += '<div class="dst" style="left:' + (d3 * kx).toFixed(0) + 'px">' + (jump > 0 ? 'Clocks move forward ' : 'Clocks move back ') + Math.round(Math.abs(jump) / 60) + (Math.round(Math.abs(jump) / 60) === 1 ? ' hour' : ' hours') + '</div>'; }
-  var lo = 0, hi = 0; for (var d4 = 1; d4 < n; d4++) { if (Y.M[d4] - Y.S[d4] > Y.M[hi] - Y.S[hi]) hi = d4; if (Y.M[d4] - Y.S[d4] < Y.M[lo] - Y.S[lo]) lo = d4; }
-  var ef = 0, li = 0; for (var d5 = 1; d5 < n; d5++) { if (Y.F[d5] < Y.F[ef]) ef = d5; if (Y.I[d5] > Y.I[li]) li = d5; }
-  function exX(d) { var ex = d * kx, tx = today * kx + kx / 2; if (Math.abs(ex - tx) < 110) ex = tx + (tx > YW / 2 ? 110 : -110); return Math.min(YW - 70, Math.max(70, ex)).toFixed(0); } // off today's line, away from its times
-  axes += '<div class="ext" style="color:#fff;left:' + exX(ef) + 'px;top:' + (yY(Y.F[ef]) - 22).toFixed(0) + 'px">Earliest Fajr<b>' + hm(Y.F[ef]) + ' AM</b></div>';
-  axes += '<div class="ext" style="color:#fff;left:' + exX(li) + 'px;top:' + ((yY(Y.M[li]) + yY(Y.I[li])) / 2).toFixed(0) + 'px">Latest Isha<b>' + hm(Y.I[li]) + ' PM</b></div>';
-  [[hi, 'Longest day'], [lo, 'Shortest day']].forEach(function (e) {
-    var len = Y.M[e[0]] - Y.S[e[0]];
-    axes += '<div class="ext" style="left:' + exX(e[0]) + 'px;top:' + ((yY(Y.S[e[0]]) + yY(Y.D[e[0]])) / 2).toFixed(0) + 'px">' + e[1] + '<b>' + Math.floor(len / 60) + ' h ' + (len % 60) + ' min</b></div>';
-  });
-  $('yaxes').innerHTML = axes;
+  return { R: out, day: day, tomorrow: !!T };
 }
-function sliceYear(key) { // the chart in three pieces for the entrance: the current Gregorian month, and the year before and after it
-  var p = key.split('-'), d0 = dayOfYear(p[0] + '-' + p[1] + '-01'), len = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate(), kx = YW / yearData.F.length;
-  var x0 = Math.round(d0 * kx), x1 = Math.min(YW, Math.round((d0 + len) * kx)), src = $('ycanvas');
-  [['ysL', 0, x0], ['ysM', x0, x1 - x0], ['ysR', x1, YW - x1]].forEach(function (s) {
-    var box = $(s[0]), cv = box.querySelector('canvas');
-    box.style.left = s[1] + 'px'; box.style.width = s[2] + 'px';
-    box.style.setProperty('--d', (.5 + 1.5 * s[2] / YW).toFixed(2) + 's'); // each side opens at about the same speed, so the year spreads evenly from the month
-    cv.width = Math.max(1, s[2]); cv.height = YH;
-    if (s[2] > 0) cv.getContext('2d').drawImage(src, s[1], 0, s[2], YH, 0, 0, s[2], YH);
-  });
+function panelLabel(c) { return c.kind === 'iqamah' ? 'Iqamah in' : c.kind === 'khutbah' ? 'Khutbah in' : c.kind === 'sunrise' ? 'Sunrise in' : 'Next prayer in'; }
+function t12(m) { return hm(m) + '<span class="ap">' + ap(m) + '</span>'; }
+function ink(c) { return lum(c) > 150 ? '#1d150a' : '#fff6e0'; }
+function skyGrad(a, b) { var st = []; for (var j = 0; j <= 6; j++) st.push(css(skyRGB(a + (b - a) * j / 6)) + ' ' + Math.round(j / 6 * 100) + '%'); return 'linear-gradient(90deg,' + st.join(',') + ')'; }
+function starDots(w, h, n, seed) { var o = '', sd = seed * 7919 + 13; function rn() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; } for (var k = 0; k < n; k++) { var x = Math.round(rn() * w), y = Math.round(rn() * h); o += '<i style="position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + (k % 7 ? 2 : 3) + 'px;height:' + (k % 7 ? 2 : 3) + 'px;border-radius:50%;background:#fff;opacity:' + (k % 3 ? .45 : .9) + '"></i>'; } return o; }
+function groundOf(end) { return mixc(end, NAVY, lum(end) > 150 ? .52 : .74); } // the land is the band's last sky, deepened: soft slate by day, plum at dusk, near-black at night
+function sunDisc(cx, cy, d, c) { return '<i class="sun" style="left:' + Math.round(cx - d) + 'px;top:' + Math.round(cy - d) + 'px;width:' + 2 * d + 'px;height:' + 2 * d + 'px;background:radial-gradient(circle closest-side,' + c + ' 0,' + c + ' 36%,rgba(255,230,170,.4) 50%,rgba(255,230,170,0) 100%)"></i>'; }
+function moonDisc(cx, cy, d) { return '<i class="moon" style="left:' + Math.round(cx - d / 2) + 'px;top:' + Math.round(cy - d / 2) + 'px;width:' + d + 'px;height:' + d + 'px;box-shadow:inset ' + Math.round(d * .26) + 'px ' + Math.round(-d * .11) + 'px 0 0 #f6eacb"></i>'; }
+function skyGlyph(k, x, h) { // the sun or moon where it stands at that prayer: low on the horizon at Sunrise and Maghrib, high at Dhuhr
+  if (k === 'Fajr') return '<i class="glow" style="left:960px;width:320px;bottom:-60px;height:140px;background:radial-gradient(ellipse closest-side, rgba(255,196,160,.85), rgba(255,196,160,0))"></i><i class="star" style="left:' + (x + 20) + 'px;top:' + Math.round(h * .25) + 'px"></i>';
+  if (k === 'Sunrise') return sunDisc(x, h * .92, 34, '#fff1c4');
+  if (k === 'Dhuhr') return sunDisc(x, h * .32, 36, '#fffbe9');
+  if (k === 'Asr') return sunDisc(x + 14, h * .5, 32, '#fff3cf');
+  if (k === 'Maghrib') return sunDisc(x, h * .94, 36, '#ffb27a');
+  return moonDisc(x, h * .45, 32);
 }
-function renderYear(st) {
-  var night = $('stage').className.indexOf('night') >= 0, di = dayOfYear(st.key), dk = yearData.y + '|' + night + '|' + di;
-  if (yearDrawn !== dk) { yearDrawn = dk; drawYear(night, di); sliceYear(st.key); yearDay = null; var h0 = yearData.H[0] ? Math.floor(yearData.H[0] / 10000) : 0, h1 = yearData.H[yearData.H.length - 1] ? Math.floor(yearData.H[yearData.H.length - 1] / 10000) : 0; setText($('yyear'), String(yearData.y)); setText($('yhij'), h0 ? (h0 + (h1 !== h0 ? '–' + h1 : '') + ' هـ').replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.charAt(+c); }) : ''); }
-  var kx = YW / yearData.F.length, x = di * kx + kx / 2;
-  var tw = $('ytw');
-  if (tw.style.transform !== 'translateX(' + x.toFixed(1) + 'px)') tw.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; // today's line stands at today from the start
-  if (yearDay !== st.key + '|' + st.t) { // the dot, the now-line and today's times: once a minute
-    yearDay = st.key + '|' + st.t;
-    if (st.hijri) { // prototype M: the 30 days of the Hijri month as moons, today ringed (the day turns over at Maghrib)
-      var nt = $('stage').className.indexOf('night') >= 0, lit = nt ? '#e6cf96' : '#9c7a3c', dk = nt ? '#1d2658' : '#e7dcc4', ms = '';
-      var T = 'font-family="Jost" font-size="11" letter-spacing="1.5" text-anchor="middle" fill="' + lit + '"'; // TODAY sits above the moons; the phase names and the White Days sit below them, so they never meet
-      for (var mk2 = 1; mk2 <= 30; mk2++) {
-        var mx = 10.5 + (mk2 - 1) * 21, pp = Math.min(mk2 / 29.53, .999), mr = mk2 === st.hijri.day ? 9 : 7.5, mdx = pp < .5 ? -2 * mr * (pp / .5) : 2 * mr * (1 - (pp - .5) / .5);
-        ms += '<clipPath id="ymc' + mk2 + '"><circle cx="' + mx + '" cy="28" r="' + mr + '"/></clipPath><g clip-path="url(#ymc' + mk2 + ')"><circle cx="' + mx + '" cy="28" r="' + mr + '" fill="' + lit + '"/><circle cx="' + (mx + mdx).toFixed(1) + '" cy="28" r="' + mr + '" fill="' + dk + '"/></g>';
-        if (mk2 === st.hijri.day) ms += '<circle cx="' + mx + '" cy="28" r="13" fill="none" stroke="' + lit + '" stroke-width="1.5"/><text x="' + mx + '" y="9" ' + T + '>TODAY</text>';
-        if (mk2 === 1 || mk2 === 8 || mk2 === 22) ms += '<text x="' + mx + '" y="62" ' + T + ' opacity=".65">' + (mk2 === 1 ? 'NEW' : 'HALF') + '</text>';
-      }
-      var wx = 10.5 + 13 * 21; // the White Days, 13 to 15 (Ayyam al-Beedh), bracketed under the full moons
-      ms += '<path d="M' + (wx - 29) + ' 46 v4 H' + (wx + 29) + ' v-4" fill="none" stroke="' + lit + '" stroke-width="1.2" opacity=".6"/><text x="' + wx + '" y="63" ' + T + ' opacity=".65">WHITE DAYS</text><text x="' + wx + '" y="77" ' + T + ' opacity=".65">AYYAM AL-BEEDH</text>';
-      $('ymoons').innerHTML = '<svg width="630" height="80" viewBox="0 0 630 80" style="overflow:visible">' + ms + '</svg>';
-    }
-    var Yd = yearData, td = Math.min(Yd.F.length - 1, di), mk = 'linear-gradient(to bottom' + [[0, .7], [Yd.F[td], .7], [Yd.S[td], .3], [Yd.S[td] + 45, 0], [Yd.M[td] - 45, 0], [Yd.M[td], .3], [Yd.I[td], .7]].map(function (p) { return ', rgba(0,0,0,' + p[1] + ') ' + (yY(p[0]) + 6).toFixed(0) + 'px'; }).join('') + ', rgba(0,0,0,.7) ' + (YH + 6) + 'px, #000 ' + (YH + 18) + 'px)';
-    $('ytsh').style.webkitMaskImage = mk; $('ytsh').style.maskImage = mk;
-    var lite = st.t > Yd.S[td] + 20 && st.t < Yd.M[td] - 20; setClass($('ydotl'), lite ? 'lite' : ''); // over the bright day, "Now" needs no shadow
-    var y = yY(st.t); $('ydot').style.top = y.toFixed(1) + 'px'; $('ydotl').style.top = y.toFixed(1) + 'px'; $('ynow').style.top = y.toFixed(1) + 'px';
-    var c = st.ev.cur, f = st.fri && st.fri.look && st.weekday === 'Friday', nx = st.centre ? st.centre.n : '', left = x > YW / 2;
-    var rows = [['Fajr', c.Fajr], f ? [JUMUAH_EN, st.fri.khMin, 'Dhuhr'] : ['Dhuhr', c.Dhuhr], ['Asr', c.Asr], ['Maghrib', c.Maghrib], ['Isha', c.Isha]];
-    var ly = rows.map(function (r) { return yY(r[1]); }), py = ly.slice(), o = ly.map(function (v, k) { return k; }).sort(function (a, b) { return ly[a] - ly[b]; }); // Midnight can fall after 12 AM, at the top
-    py[o[0]] = Math.max(py[o[0]], 16); // labels never rise into the Hijri ribbon
-    for (var k = 1; k < o.length; k++) py[o[k]] = Math.max(py[o[k]], py[o[k - 1]] + 34); // labels never overlap
-    for (k = o.length - 1; k >= 0; k--) py[o[k]] = Math.min(py[o[k]], k === o.length - 1 ? YH - 16 : py[o[k + 1]] - 34); // nor run off the bottom
-    var off = 64, h = '';
-    rows.forEach(function (r, k) {
-      var key = r[2] || r[0], pr = PRAYER[key] && !(f && key === 'Dhuhr'), isNx = r[1] > st.t && (key === nx || (f && key === 'Dhuhr' && st.centre && st.centre.kind === 'khutbah')); // after Isha the next Fajr is tomorrow's, not this column's
-      var d = 'transition-delay:' + (3.1 + k * .12).toFixed(2) + 's';
-      h += '<div class="k" style="top:' + ly[k].toFixed(1) + 'px;' + d + '"></div>';
-      h += '<div class="ld" style="top:' + ly[k].toFixed(1) + 'px;' + (left ? 'right:9px' : 'left:9px') + ';width:' + Math.sqrt((off - 9) * (off - 9) + (py[k] - ly[k]) * (py[k] - ly[k])).toFixed(1) + 'px;transform:rotate(' + (Math.atan2(py[k] - ly[k], off - 9) * 180 / Math.PI * (left ? -1 : 1)).toFixed(1) + 'deg);transform-origin:' + (left ? 'right' : 'left') + ' center;' + d + '"></div>';
-      h += '<div class="lb' + (isNx ? ' nx' : '') + '" style="top:' + py[k].toFixed(1) + 'px;' + (left ? 'right:' + off + 'px' : 'left:' + off + 'px') + ';' + d + '"><span class="n">' + r[0] + '</span><span class="t">' + hm(r[1]) + '</span></div>';
+function masjid(lit) { // centred on x=0, its ground line at y=112: hall, drum, onion dome with a crescent, two small domes, two minarets with balconies
+  var o = '', lt = '';
+  function p(d) { o += '<path class="near" d="' + d + '"></path>'; }
+  function r(x, y, w, h) { o += '<rect class="near" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"></rect>'; }
+  function win(x, y, w, h) { lt += '<rect class="lt" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + Math.min(w, h) / 2 + '"></rect>'; }
+  r(-104, 76, 208, 38); r(-42, 60, 84, 18);
+  p('M-46,60 C-48,26 -14,20 0,2 C14,20 48,26 46,60 Z'); r(-1.5, -10, 3, 14); p('M-2,-16 a6,6 0 1,0 6,9 a5,5 0 1,1 -6,-9 Z');
+  [-74, 74].forEach(function (x) { p('M' + (x - 17) + ',77 A17,17 0 0 1 ' + (x + 17) + ',77 Z'); });
+  [-136, 136].forEach(function (x) { r(x - 7, 40, 14, 74); r(x - 12, 54, 24, 5); r(x - 5, 26, 10, 28); p('M' + (x - 7) + ',27 L' + x + ',8 L' + (x + 7) + ',27 Z'); win(x - 2, 68, 4, 10); });
+  [-86, -62, -38, 38, 62, 86].forEach(function (x) { win(x - 4, 86, 8, 15); });
+  [-24, -8, 8, 24].forEach(function (x) { win(x - 3, 64, 6, 10); });
+  win(-9, 92, 18, 22);
+  return o + (lit ? lt : '');
+}
+function windowEnds(D) { return { Fajr: D.wall.Sunrise, Sunrise: D.wall.Dhuhr, Dhuhr: D.wall.Asr, Asr: D.wall.Maghrib, Maghrib: D.wall.Isha, Isha: D.wall.Midnight + (D.wall.Midnight < D.wall.Isha ? 1440 : 0) }; }
+// Built only when something on it changes (a prayer passes, day and night, a new day); the countdown alone updates every second
+function renderPanel(st, now) {
+  var rr = panelRows(st), R = rr.R, D = rr.day, c = st.centre;
+  var key = [st.key, rr.tomorrow, ORDER.map(function (k) { return R[k].state + (R[k].tmw ? 't' : ''); }).join(), c ? c.kind + c.n : '', st.fri.look, st.seventhMin].join('|');
+  if (key !== panelKey) {
+    panelKey = key;
+    $('phead').innerHTML = rr.tomorrow ? 'Tomorrow&rsquo;s prayer times<span>' + D.weekday + ' ' + D.d + ' ' + D.monthEn + '</span>' : 'Today&rsquo;s prayer times';
+    var ends = windowEnds(D), nk = null, ni = -1, GN = 10, HN = 276, TH = st.fri.look ? 840 : 784, html = '', y = 0;
+    ORDER.forEach(function (k, i) { if (R[k].state === 'next') { nk = k; ni = i; } });
+    var hs = nk ? Math.floor((TH - HN - GN * ((ni > 0) + (ni < 5))) / 5) : Math.floor(TH / 6);
+    ORDER.forEach(function (k, i) { // the rows lie on the panel with a rule between them; the next band floats GN clear of its neighbours, on top
+      var r = R[k], a = D.wall[k], b = ends[k], next = k === nk, bw = next ? 1160 : 1140;
+      if (next && i > 0) y += GN;
+      var bh = next ? HN : i === 5 ? TH - y : hs; // the last row takes the rounding slack, so the rows end exactly on the panel
+      function at(f) { return next ? ink(skyRGB(a + (b - a) * f)) : 'var(--fg)'; } // on the sky, the ink of the sky behind it; on the panel, the card's
+      function z(cls, f, inner) { return '<div class="z ' + cls + '" style="color:' + at(f) + '">' + inner + '</div>'; }
+      var inner = '';
+      if (next) { // the sky, a star field at night, its sun or moon, then land along the bottom with the masjid under it
+        var lit = lum(mixc(skyRGB(a), skyRGB(b), .5)) < 110;
+        inner = '<div class="fill" style="background:' + skyGrad(a, b) + '">' + (lum(skyRGB(a)) < 90 ? starDots(bw, bh, Math.round(bw * bh / 2600), i) : '') + '</div>' +
+          '<i style="position:absolute;left:0;top:0">' + skyGlyph(k, 1118, bh * .72) + '</i>' +
+          '<svg class="lnd" width="' + bw + '" height="70" viewBox="0 0 ' + bw + ' 70" style="color:' + css(groundOf(skyRGB(b))) + '">' +
+          '<path class="far" d="M520,70 C600,62 660,44 760,38 C860,32 940,36 1000,30 C1060,24 1110,24 1160,28 V70 Z"></path>' +
+          '<path class="near" d="M900,62 C960,58 1040,57 1160,56 V70 H900 Z"></path>' +
+          '<g transform="translate(1092,7.4) scale(.45)">' + masjid(lit) + '</g></svg><div class="hl"></div>';
+      } else if (i > 0 && i - 1 !== ni) inner = '<div class="dv"></div>';
+      var times = z('ta', .58, t12(r.adhan)) + (r.iq !== null ? z('ti', .78, t12(r.iq)) : k === 'Sunrise' ? '' : z('ti tg', .78, r.tmw ? 'Khutbah tomorrow' : 'Khutbah time')); // the first column is always the adhan, the second the iqamah
+      if (next) inner += '<div class="z nm" style="color:' + at(.08) + '">' + r.en + '<div class="an ruqaa">' + r.ar + '</div></div>' +
+        '<div class="row">' + z('lb', .05, c ? panelLabel(c) : '') + '<div class="ln">' + z('u', .1, '') + times + '</div></div>';
+      else inner += '<div class="row"><div class="ln">' + z('en', .05, r.en) + z('an ruqaa', .3, r.ar) + times + '</div></div>';
+      html += '<div class="band ' + r.state + '" style="top:' + y + 'px;height:' + bh + 'px">' + inner + '</div>';
+      y += bh + (next ? GN : 0);
     });
-    $('yticks').innerHTML = h;
+    $('pbands').innerHTML = html;
+    $('pjum').innerHTML = st.fri.look ? '' : '<div class="dv"></div><div class="row"><div class="ln"><div class="en">' + JUMUAH_EN + '</div><div class="an ruqaa">' + AR.Jumuah + '</div><div class="ta">' + t12(st.seventhMin) + '</div><div class="ti">Every Friday</div></div></div>';
   }
+  var u = $('pbands').querySelector('.next .u');
+  if (u && c) odometer(u, untilText(c.at - now));
 }
 
 // ---- reloads ----
@@ -671,20 +592,18 @@ function maybeReload(st) {
 
 // ---- the loop ----
 var fullKey = null;
-var yearCheckKey = null;
 function tick() {
   try { renderTick(); } finally { setTimeout(tick, 1030 - nowUtc() % 1000); } // just after the second turns; an error must never stop the clock for good
 }
 function renderTick() {
   var now = nowUtc(), st = Logic.compute(now, PREPARED), na = st.screen === 'unavailable', full = st.screen === 'salah' || st.screen === 'khutbah';
-  if (st.key && st.key !== yearCheckKey) { yearCheckKey = st.key; loadYear(+st.key.slice(0, 4)); } // each new day: a 29th fetches the year again without waiting for a reload (a no-op on other days)
   var dayKey = st.key + '|' + !!st.ev;
   if (dayKey !== skyDay) { skyDay = dayKey; buildSky(st.ev || FALLBACK_EV); lastSky = null; }
   var skyT = na ? (st.t === null ? 720 : st.t) : st.skyT;
   chooseView(st, now, na, full);
-  setClass($('stage'), (isNight(st, Math.floor(skyT)) ? 'night' : 'day') + (yearOn ? ' yv' : '') + (full ? ' full' : '') + (st.screen === 'khutbah' ? ' frozen' : '') + (na ? ' na' : '') + (st.t === null ? ' noclock' : ''));
+  setClass($('stage'), (isNight(st, Math.floor(skyT)) ? 'night' : 'day') + (panelOn ? ' pv' : '') + (full ? ' full' : '') + (st.screen === 'khutbah' ? ' frozen' : '') + (na ? ' na' : '') + (st.t === null ? ' noclock' : ''));
   renderSky(skyT);
-  drawStars(full);
+  drawStars(full ? 'full' : panelOn ? 'panel' : 'dial');
   if (full) {
     var fk = st.screen + st.prayer;
     if (fk !== fullKey) { fullKey = fk; $('full').innerHTML = st.screen === 'khutbah' ? khutbahHtml() : salahHtml(st.prayer); }
@@ -692,7 +611,7 @@ function renderTick() {
     fullKey = null;
     renderClock(st);
     renderSlides(st, now);
-    if (!na) { renderDial(st, now); renderNext(st, now, $('nextbox')); if (yearOn) { renderYear(st); renderNext(st, now, $('ynext')); } }
+    if (!na) { renderDial(st, now); renderNext(st, now, $('nextbox')); if (panelOn) renderPanel(st, now); }
     var showNote = fetchFailed && !na && store.lastUpdated;
     setText($('note'), showNote ? 'Last updated ' + updatedText(st.offset) : '');
   }

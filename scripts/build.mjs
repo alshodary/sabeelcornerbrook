@@ -1,7 +1,7 @@
 // Builds the site into dist/ for Cloudflare Pages:  node scripts/build.mjs
 // Node built-ins only. dist/ is build output: never commit it.
 //   dist/app/   webapp/ (without webapp/dev/)
-//   dist/tv/    tv/ (without tv/dev/), with version.txt replaced by a hash of core/ + tv/
+//   dist/tv/    tv/, with version.txt replaced by a hash of core/ + tv/ (tv/dev/debug.js included, so /tv/?debug works on the live site)
 //   dist/core/  core/
 //   dist/sw.js, dist/robots.txt, dist/_routes.json   written here
 // functions/ is not copied: Pages finds it at the repo root.
@@ -29,6 +29,7 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST);
 copy('webapp', 'app');
 copy('tv', 'tv');
+copy('tv/dev', 'tv/dev'); // the testing panel: loaded only when the address has ?debug
 copy('core', 'core');
 
 // 3. the old phone app's service worker lived at /sw.js with scope /. Phones that installed it still run it, and it would keep
@@ -63,11 +64,10 @@ write('tv/version.txt', version);
 
 // 7. everything the site needs is there
 const REQUIRED = ['_routes.json', 'sw.js', 'robots.txt', 'core/config.js', 'core/logic.js', 'core/content.js',
-  'app/index.html', 'app/sw.js', 'app/manifest.webmanifest', 'tv/index.html', 'tv/screen.js', 'tv/style.css', 'tv/posters.js', 'tv/version.txt'];
+  'app/index.html', 'app/sw.js', 'app/manifest.webmanifest', 'tv/index.html', 'tv/screen.js', 'tv/style.css', 'tv/posters.js', 'tv/version.txt', 'tv/dev/debug.js'];
 const missing = REQUIRED.filter(f => !fs.existsSync(path.join(DIST, f)));
 if (missing.length) fail('missing ' + missing.join(', '));
 if (!fs.existsSync(path.join(ROOT, 'functions/index.js'))) fail('missing functions/index.js');
-if (fs.existsSync(path.join(DIST, 'tv/dev')) || fs.existsSync(path.join(DIST, 'tv/debug.js'))) fail('the TV debug panel is in the build');
 
 // 8. ES5 guard for what the TV (Chrome 79) loads. A crude check, not a parser: comments, strings and regex literals are blanked
 // out first (so "class=" inside an HTML string is fine), then the code that is left is searched for newer syntax.

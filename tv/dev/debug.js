@@ -71,8 +71,8 @@
   button(r3, 'Next change', nextChange);
   pauseBtn = button(r3, 'Pause', pause);
   button(r3, 'Back to real time', realTime);
-  var yearBtn = button(r3, 'Year view', function () { // show or leave the year view (prototype T) at once, whatever the cycle says
-    FORCE_YEAR = !FORCE_YEAR; if (!FORCE_YEAR) { yearOn = false; viewSwitchAt = 0; }
+  var viewBtn = button(r3, 'Show dial', function () { // switch between the prayer panel and the sky dial at once, and hold it there
+    FORCE_VIEW = panelOn ? 'dial' : 'panel';
     renderTick(); show();
   });
   button(r3, 'Hide panel', function () { panel.style.display = 'none'; opener.style.display = 'block'; });
@@ -83,7 +83,7 @@
     var what = s.screen === 'unavailable' ? 'loading or no times for this date' : s.screen + (s.phase ? ' · ' + s.phase : '') + (s.prayer ? ' · ' + s.prayer : '');
     status.innerHTML = '<b>' + (s.date ? s.weekday + ', ' + s.date : '') + (s.t !== null && s.t !== undefined ? ' · ' + hm(s.t) + ':' + sec + ' ' + ap(s.t) : '') + '</b> · ' + esc(what) + (frozen !== null ? ' · paused' : '');
     pauseBtn.textContent = frozen !== null ? 'Resume' : 'Pause';
-    yearBtn.textContent = FORCE_YEAR ? 'Back to dial' : 'Year view';
+    viewBtn.textContent = panelOn ? 'Show dial' : 'Show panel';
   }
   document.body.appendChild(panel); document.body.appendChild(opener);
   needData(nowUtc());
