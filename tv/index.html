@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sabeel Prayer Times</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" class="day">
+  <div class="sky d"></div><div class="sky n"></div><div class="sky" id="live"></div>
+  <img id="stars" width="1920" height="1070" alt="">
+  <img class="abs logo logo-ink" src="assets/logo-ink.png" alt="Sabeel Muslim Youth &amp; Community Center">
+  <img class="abs logo logo-gold" src="assets/logo-gold.png" alt="">
+  <div id="dialview"><!-- the sky dial; alternates with the year view (prototype T) -->
+  <svg id="dial" class="dialsvg" viewBox="0 0 1120 880"></svg>
+  <svg id="dial-min" class="dialsvg" viewBox="0 0 1120 880"></svg>
+  <div id="sec"><svg viewBox="-10 -16 20 24" width="20" height="24"><defs><linearGradient id="mhf" gradientUnits="userSpaceOnUse" x1="0" y1="-15" x2="0" y2="7"><stop offset="0" stop-opacity=".8"/><stop offset=".45" stop-opacity=".55"/><stop offset="1" stop-opacity="0"/></linearGradient></defs><path fill-rule="evenodd" d="M-7.5 7 V-5 C-7.5 -9 -3 -11 0 -15 C3 -11 7.5 -9 7.5 -5 V7 Z M-3.6 7 V-3.5 C-3.6 -5.5 -1.5 -7 0 -9 C1.5 -7 3.6 -5.5 3.6 -3.5 V7 Z" fill="url(#mhf)"/></svg></div>
+  <div id="labels"></div>
+  <div class="abs nextbox" id="nextbox"></div>
+  </div>
+  <div id="yearview"><!-- prototype T: the whole year, a column a day, coloured night, dawn, day and dusk -->
+    <div class="abs nextbox" id="ynext"></div>
+    <div id="ymoons"></div>
+    <div id="ytitle"><div class="yt"><span>Annualized Ṣalah Timeline</span><em>·</em><b id="yyear"></b><em>·</em><i id="yhij"></i></div></div>
+    <div id="ychart"><canvas id="ycanvas" width="1560" height="640"></canvas><!-- drawn here, shown in the three pieces below -->
+      <div class="yseg" id="ysL"><div class="ymv"><div class="ymvin"><canvas></canvas></div></div></div><div class="yseg" id="ysM"><canvas></canvas></div><div class="yseg" id="ysR"><div class="ymv"><div class="ymvin"><canvas></canvas></div></div></div><div id="yaxes"></div>
+      <div id="ynow"></div><div id="ytw"><div id="ytoday"><i id="ytsh"></i><span>Today</span></div><div id="yticks"></div><div id="ydot"></div><div id="ydotl">Now</div></div></div>
+  </div>
+  <div class="abs hdr" id="hdr">
+    <div class="ck num"><span id="hm"></span><small id="ap"></small></div>
+    <div class="dt"><div class="caps" id="wd"></div><div class="caps" id="gd"></div><div class="ruqaa" id="hij"></div></div>
+  </div>
+  <div class="abs card" id="card"><div id="slides"></div><div id="prog"></div></div>
+  <div id="na"><div class="a">Prayer times are<br>currently unavailable</div></div>
+  <div id="full"></div>
+  <div id="note"></div>
+</div>
+<a id="toapp" href="/app/" hidden style="position:fixed;right:24px;bottom:16px;z-index:9;font:22px Jost,sans-serif;color:#9c7a3c">Open the prayer times app</a>
+<script>if (/[?&]nav=1(&|$)/.test(location.search)) document.getElementById('toapp').hidden = false; // the way back to the app, only with ?nav=1</script>
+<script src="/core/config.js"></script>
+<script src="/core/logic.js"></script>
+<script src="/core/content.js"></script>
+<script src="posters.js"></script>
+<script src="screen.js"></script>
+<script>if (/[?&]debug\b/.test(location.search)) document.write('<script src="dev/debug.js"><\/script>'); // testing panel: only when serving the repo itself, never in the build</script>
+</body>
+</html>
