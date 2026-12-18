@@ -27,3 +27,10 @@ test('HIJRI_OFFSET 0, +1 and -1 move the Hijri date by a day, across a month end
     assert.deepStrictEqual([h.month, h.day], [5, 30]);
   } finally { CFG.HIJRI_OFFSET = 0; }
 });
+
+test('the AlAdhan query, coordinates and masjid rules are written only in core/config.js', function () {
+  var fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
+  var files = ['core/logic.js', 'core/content.js', 'tv/index.html', 'tv/screen.js', 'webapp/index.html', 'webapp/sw.js'];
+  var settings = /api\.aladhan\.com\/v1|48\.961353|57\.930203|latitudeAdjustmentMethod=|calendarMethod=|\bvar (HIJRI_OFFSET|ISHA_IQAMAH_EARLIEST|SALAH_MINUTES|KHUTBAH_MINUTES|DST_CHANGE_HOUR|DST_OFFSET)\b/;
+  files.forEach(function (f) { var m = settings.exec(fs.readFileSync(path.join(root, f), 'utf8')); assert.strictEqual(m && m[0], null, f + ' has its own copy of a setting'); });
+});

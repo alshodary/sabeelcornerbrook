@@ -1,11 +1,11 @@
 {
+  "id": "/",
   "name": "Sabeel Corner Brook",
   "short_name": "Sabeel Corner Brook",
   "description": "Prayer times for Sabeel Muslim Youth & Community Center, Corner Brook.",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/app/",
+  "scope": "/app/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0d1534",
   "theme_color": "#0d1534",
   "icons": [

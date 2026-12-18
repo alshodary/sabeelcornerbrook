@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://sabeelcornerbrook.pages.dev/app/">
 <title>Sabeel Corner Brook</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1534"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sabeel Corner Brook"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
@@ -690,14 +691,15 @@ body:has(#spb.on) .spb.tip { bottom: calc(132px + env(safe-area-inset-bottom)); 
 .jy-card canvas { display: block; width: 100%; height: auto; cursor: pointer; }
 .jw .ds { cursor: pointer; }
 </style>
-<script src="https://sabeelcornerbrook.netlify.app/logic.js"></script>
+<script src="/core/config.js"></script>
+<script src="/core/logic.js"></script>
 
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-if (typeof Logic === 'undefined' || !Logic.khutbahMin) { document.getElementById('app').innerHTML = unavailable(); setTimeout(() => location.reload(), 60000); addEventListener('online', () => location.reload()); throw new Error('logic.js did not load'); } // the TV's shared rules didn't arrive
+if (typeof SabeelConfig === 'undefined' || typeof Logic === 'undefined' || !Logic.khutbahMin) { document.getElementById('app').innerHTML = unavailable(); setTimeout(() => location.reload(), 60000); addEventListener('online', () => location.reload()); throw new Error('core/ did not load'); } // the shared rules and settings didn't arrive
 const MIN = 60000, DAY = 86400000;
 
 const app = document.getElementById('app');
@@ -714,7 +716,7 @@ const EN = { Fajr: 'Fajr', Sunrise: 'Sunrise', Dhuhr: 'Dhuhr', Jumuah: 'Jumu‘a
 const shiftKey = (k, n) => { const p = k.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); };
 
 // ---------- data: AlAdhan straight from the browser, cached in localStorage (same request as screen.js) ----------
-const API = 'https://api.aladhan.com/v1/calendar/', PARAMS = '?latitude=48.96135307829145&longitude=-57.93020316715836&method=2&school=0&latitudeAdjustmentMethod=3&midnightMode=1&timezonestring=America/St_Johns&iso8601=true&calendarMethod=HJCoSA';
+const API = SabeelConfig.API, PARAMS = SabeelConfig.PARAMS; // the masjid's AlAdhan query, from core/config.js
 const KEY = 'sabeel-proto-mobile-days';
 const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const okDay = d => !!d && MONTHS_EN.includes(d.monthEn) && /^[\u0600-\u06FF\s]+$/.test((d.hijri && d.hijri.monthAr) || ''); // text from AlAdhan goes into the page as HTML: only real names get in (logic.js already checks the weekday)
@@ -840,7 +842,7 @@ async function ensureDays(keys) {
 }
 function cdText(N) { return !N ? '' : N.kind === 'iqamah' ? `Iqamah ${EN[N.k]}` : N.kind === 'khutbah' ? 'Khutbah' : N.kind === 'sunrise' ? 'Sunrise' : N.kind === 'ishaEnd' ? 'Isha ends' : EN[N.k]; }
 
-const hijriFor = key => { const h = P[shiftKey(key, HIJRI_OFFSET)]; return h ? h.hijri : null; }; // HIJRI_OFFSET comes from logic.js
+const hijriFor = key => { const h = P[shiftKey(key, SabeelConfig.HIJRI_OFFSET)]; return h ? h.hijri : null; }; // HIJRI_OFFSET comes from core/config.js
 const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const arMonth = s => s.replace(/[ً-ْ]/g, '').replace('ذوال', 'ذو ال');
 
@@ -916,7 +918,7 @@ const Journey = {
   off: 0, page: 0, tried: false,
   vm: (() => { try { return localStorage.getItem('sabeel-view') || 'sky'; } catch (e) { return 'sky'; } })(), // 'sky' (the dial) or 'simple'
   get simple() { return this.vm === 'simple'; },
-  brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=48.96135307829145%2C-57.93020316715836" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
+  brand(img) { return `<div class="jd-brand"><img ${img} alt="Sabeel Muslim Youth &amp; Community Center">${this.vtog()}<a class="jd-loc" href="https://www.google.com/maps/search/?api=1&amp;query=${SabeelConfig.LATITUDE}%2C${SabeelConfig.LONGITUDE}" target="_blank" rel="noopener"><svg viewBox="0 0 12 16" width="12" height="16" aria-hidden="true"><path d="M6 15s5-5.2 5-9A5 5 0 0 0 1 6c0 3.8 5 9 5 9z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="6" r="1.8" fill="currentColor"/></svg><span>Corner Brook<small>NL A2H 6N2</small></span></a></div>`; }, // logo · view switch · place: the same on every page
   pageBrand(M) { return `<div class="sp-brand">${this.brand(`src="assets/logo-${M.night ? 'gold' : 'ink'}.png"`)}</div>`; },
   vtog(row) { const t = `<div class="vt" data-on="${this.vm}" role="group" aria-label="View">${[['sky', 'Sky'], ['simple', 'List']].map(([v, l]) => `<button data-view="${v}" aria-pressed="${this.vm === v}">${l}</button>`).join('')}</div>`; return row ? `<div class="vt-row">${t}</div>` : t; },
   setView(v, btn) { if (v === (this.vPend || this.vm)) return; this.vPend = v;
@@ -1336,7 +1338,7 @@ const Journey = {
   luText() { const lu = store.lastUpdated, A = lu && model(lu), N = model(nowUtc()); if (!A || !A.ok) return 'Times not checked yet';
     const when = N.ok && A.st.key === N.st.key ? 'today' : N.ok && A.st.key === shiftKey(N.st.key, -1) ? 'yesterday' : `${A.st.weekday} ${+A.st.key.slice(8)} ${MONTHS_EN[+A.st.key.slice(5, 7) - 1]}`;
     return `Last updated ${when} at ${hm(A.st.t)} ${ap(A.st.t)}`; },
-  pn(fb) { return `<p class="fnote">All times are Corner Brook time.<br>${this.luText()}${fb ? `<a class="fb" href="${this.fbHref()}">Report a problem or suggest an idea</a>` : ''}</p>`; },
+  pn(fb) { return `<p class="fnote">All times are Corner Brook time.<br>${this.luText()}${fb ? `<a class="fb" href="${this.fbHref()}">Report a problem or suggest an idea</a>` : ''}<a class="fb" href="/tv/">Masjid TV display</a></p>`; },
   fbHref() { // the view and device go in the email, so a bug can be found without asking
     return 'mailto:info@sabeelcenter.ca?subject=' + encodeURIComponent('Sabeel prayer times: a problem or an idea') + '&body=' + encodeURIComponent(`\n\n\n---\n${this.simple ? 'Simple' : 'Sky'} view · ${innerWidth}×${innerHeight}\n${navigator.userAgent}`); },
   install() { if (this.bip) { const p = this.bip; this.bip = null; p.prompt(); p.userChoice.then(c => { if (c.outcome === 'accepted') this.toast('Installed. Sabeel is on your home screen now'); }).catch(() => {}); return; }
@@ -1353,7 +1355,7 @@ const Journey = {
         if (b.dataset.a === 'share') this.shareMenu(k); else if (b.dataset.a === 'copy') this.copyIt(k); else if (b.dataset.a === 'install') this.install(); else this.saveIt(k); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && f.classList.contains('on')) { e.stopImmediatePropagation(); this.fabClose(); } }, true); }
     this.dropPending(); const part = btn.dataset.part, r = btn.getBoundingClientRect(), up = part ? r.top > innerHeight - r.bottom : btn.dataset.dir !== 'down', yr = kind === 'year';
-    const map = 'https://www.google.com/maps/dir/?api=1&amp;destination=48.96135307829145%2C-57.93020316715836', ext = 'target="_blank" rel="noopener"';
+    const map = 'https://www.google.com/maps/dir/?api=1&amp;destination=' + SabeelConfig.LATITUDE + '%2C' + SabeelConfig.LONGITUDE, ext = 'target="_blank" rel="noopener"';
     const tiles = a => `<div class="jmn-r">${a.map(([act, l, ic]) => act.includes('/') ? `<a class="jmt" role="menuitem" href="${act}" ${ext}>${ic}<span>${l}</span></a>` : `<button class="jmt" role="menuitem" data-a="${act}">${ic}<span>${l}</span></button>`).join('')}</div>`;
     const mos = kind === 'months', many = yr || (mos && this.shPics() > 1);
     const pick = mos ? `<div class="jmn-seg" role="group" aria-label="Which months"><button data-sc="all" aria-pressed="${this.shAll}">Whole year ${this.shY}</button><button data-sc="pick" aria-pressed="${!this.shAll}">Choose months</button></div>
@@ -1885,7 +1887,7 @@ const Journey = {
 
 // install and offline: browsers allow these only on https (and on localhost while testing)
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); Journey.bip = e; });
-if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
 const VIEW = Journey;
 {
   VIEW.mount();
@@ -1908,8 +1910,8 @@ const VIEW = Journey;
   })();
   setInterval(() => refresh().then(c => { if (c) VIEW.update(); }).catch(() => {}), 30 * MIN);
   addEventListener('online', () => refresh().then(c => { if (c) VIEW.update(); }).catch(() => {}));
-  let tvAt = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || Date.now() - tvAt < 60000) return; tvAt = Date.now(); // back in the app: re-read the TV's logic.js, whose HIJRI_OFFSET sets when the Hijri month starts
-    const s = document.createElement('script'); s.src = document.querySelector('script[src$="logic.js"]').src; s.onload = () => { s.remove(); VIEW.update(); }; s.onerror = () => s.remove(); document.head.appendChild(s); });
+  let tvAt = Date.now(); document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible' || Date.now() - tvAt < 60000) return; tvAt = Date.now(); // back in the app: re-read core/config.js, whose HIJRI_OFFSET sets when the Hijri month starts
+    const s = document.createElement('script'); s.src = document.querySelector('script[src$="config.js"]').src; s.onload = () => { s.remove(); VIEW.update(); }; s.onerror = () => s.remove(); document.head.appendChild(s); });
 }
 </script>
 </body>
