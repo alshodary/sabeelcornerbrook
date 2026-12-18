@@ -1,19 +1,20 @@
 # Sabeel Corner Brook: Prayer Times
 
-Prayer times for the Sabeel Muslim Youth & Community Center in Corner Brook, Newfoundland, delivered as two web clients that share one set of rules:
+Prayer times for the Sabeel Muslim Youth & Community Center in Corner Brook, Newfoundland, from one static site with three parts:
 
-- **A phone app**: an installable, offline-capable progressive web app (PWA) for the community.
-- **A TV display**: an unattended full-screen display for the masjid's prayer hall.
+- **`/app/`**: an installable, offline-capable web app for phones, tablets and computers.
+- **`/tv/`**: a full-screen display that runs unattended on the masjid's TV.
+- **`/`**: a small router that sends smart TVs to `/tv/` and everyone else to `/app/`.
 
-Both are written in plain HTML, CSS and JavaScript, with no framework, no runtime dependencies and no server-side code.
+Both apps use the same rules and settings from `core/`. Everything is plain HTML, CSS and JavaScript: no framework, no npm packages, no database and no server of our own, apart from the router.
 
-**Live:** [phone app](https://sabeelcornerbrook.pages.dev/) · [TV display](https://sabeelcornerbrook.netlify.app/) (laid out for a 1920×1080 screen)
+**Live:** <https://sabeelcornerbrook.pages.dev/>
 
 <p align="center">
-  <img src="docs/screenshots/app-now.jpg" width="23%" alt="Phone app, Now page: next prayer, countdown and a dial showing the sky through the day">
-  <img src="docs/screenshots/app-week.jpg" width="23%" alt="Phone app, Week page: one coloured strip per day with prayer times marked">
-  <img src="docs/screenshots/app-year.jpg" width="23%" alt="Phone app, Year page: daylight and prayer times across the whole year">
-  <img src="docs/screenshots/app-list.jpg" width="23%" alt="Phone app, List view: today's prayer times as a table">
+  <img src="docs/screenshots/app-now.jpg" width="23%" alt="Web app, Now page: next prayer, countdown and a dial showing the sky through the day">
+  <img src="docs/screenshots/app-week.jpg" width="23%" alt="Web app, Week page: one coloured strip per day with prayer times marked">
+  <img src="docs/screenshots/app-year.jpg" width="23%" alt="Web app, Year page: daylight and prayer times across the year">
+  <img src="docs/screenshots/app-list.jpg" width="23%" alt="Web app, List view: today's prayer times as a table">
 </p>
 <p align="center">
   <img src="docs/screenshots/tv-day.jpg" width="48%" alt="TV display by day: 24-hour dial, iqamah countdown and a notice card">
@@ -22,7 +23,7 @@ Both are written in plain HTML, CSS and JavaScript, with no framework, no runtim
 
 ## Contents
 
-[Overview](#overview) · [Features](#features) · [Technology](#technology) · [Architecture](#architecture) · [Engineering decisions](#engineering-decisions) · [Project structure](#project-structure) · [Running locally](#running-locally) · [Configuration](#configuration) · [Deployment](#deployment) · [Testing](#testing) · [Known limitations](#known-limitations) · [Credits and licence](#credits-and-licence)
+[Overview](#overview) · [Features](#features) · [Architecture](#architecture) · [Project structure](#project-structure) · [Where to make a change](#where-to-make-a-change) · [Running locally](#running-locally) · [Testing](#testing) · [Build](#build) · [Deployment](#deployment) · [Engineering decisions](#engineering-decisions) · [Credits and licence](#credits-and-licence)
 
 ## Overview
 
@@ -30,28 +31,28 @@ The five daily prayers follow the sun, so their times change every day. Each mas
 
 This project calculates the masjid's actual schedule, including iqamah times, the Friday *khutbah* (sermon) and the Hijri (Islamic) date. It shows that schedule in the prayer hall and on people's phones.
 
-One principle shapes the design: **a wrong prayer time is worse than no prayer time.** Data that fails validation is refused, and when nothing valid is stored for today, both clients say so instead of guessing.
+One rule shapes the design: **a wrong prayer time is worse than no prayer time.** Data that fails validation is refused, and when nothing valid is stored for today, both apps say so instead of guessing.
 
 ## Features
 
-### Phone app (`general` branch)
+### Web app (`/app/`)
 
 - **Sky view:** Now, Week, Month and Year pages. The Now page has a dial you can turn to see other times and days.
 - **List view:** Today, Week and Month as plain tables. The choice of view is remembered on the device.
 - **Live countdown** to the next adhan, iqamah, khutbah or sunrise, or to the end of Isha's time.
-- **Hijri calendar:** Hijri dates throughout, and a month view that shows the moon's phases.
+- **Hijri calendar** throughout, with a month view of the moon's phases.
 - **Share, copy or save** a day, week, month or year as text or as images drawn on the device.
-- **Offline support** through a service worker, and installation to the home screen.
+- **Offline support and installation** to the home screen.
 - **Day and night themes** that follow sunrise and sunset in Corner Brook.
 - **Accessibility support:** ARIA roles and labels, keyboard support for the dial and day card, and reduced-motion handling.
 
-### TV display (`main` branch)
+### TV display (`/tv/`)
 
 - **24-hour dial** with every prayer and iqamah time, the daylight or night remaining, and a countdown.
-- **Schedule-driven screens:** iqamah countdown, "salah in progress", post-prayer remembrances, and a static screen during the Friday khutbah.
+- **Schedule-driven screens:** iqamah countdown, "salah in progress", post-prayer remembrances, and a still screen during the Friday khutbah.
 - **Year view** that alternates with the dial and charts prayer times and daylight across the year.
 - **Rotating notices** chosen by Hijri month, weekday and occasion, plus animated donation posters with QR codes.
-- **Unattended operation:** it retries failed downloads, and reloads itself on a new day or a new release.
+- **Unattended operation:** it retries failed downloads, and reloads itself on a new day or a new release, never during a prayer.
 
 <details>
 <summary>TV year view</summary>
@@ -60,213 +61,203 @@ One principle shapes the design: **a wrong prayer time is worse than no prayer t
 
 </details>
 
-## Technology
-
-| Area | What is used |
-|---|---|
-| Phone app | HTML, CSS and modern JavaScript; SVG and Canvas 2D; Service Worker, Web App Manifest, Web Share and View Transitions APIs |
-| TV display | HTML, CSS and JavaScript in ES5 syntax, plus `fetch` and `Promise`; SVG and Canvas 2D |
-| Shared rules | `logic.js`: pure functions with no DOM access, usable in a browser or Node.js |
-| Storage | `localStorage` for validated prayer times; Cache Storage for the phone app's offline files |
-| External data | [AlAdhan Prayer Times API](https://aladhan.com/prayer-times-api), called directly from the browser |
-| Hosting | Cloudflare Pages (phone app) and Netlify (TV display), both static |
-| Backend, database, frameworks, packages | None |
-
 ## Architecture
 
 ```mermaid
 flowchart LR
-    API["AlAdhan API"]
+    Visitor["Visitor"] --> Router["functions/index.js<br/>router for /"]
+    Router -- "smart TV" --> TV["/tv/<br/>TV display"]
+    Router -- "everyone else" --> App["/app/<br/>web app + service worker"]
 
-    subgraph TV["TV display: main branch, Netlify"]
-        Logic["logic.js<br/>prayer rules and validation"]
-        Screen["screen.js<br/>rendering, data, reloads"]
-        Content["content.js, posters.js<br/>notices"]
-        Logic --> Screen
-        Content --> Screen
+    subgraph Core["/core/ (shared by both apps)"]
+        Config["config.js<br/>settings"]
+        Logic["logic.js<br/>prayer rules"]
+        Content["content.js<br/>notices"]
     end
 
-    subgraph Phone["Phone app: general branch, Cloudflare Pages"]
-        SW["sw.js<br/>service worker"]
-        App["index.html<br/>UI and data layer"]
-        SW --> App
-    end
-
-    API --> Screen
-    API --> SW
-    Logic -- "loaded at runtime" --> SW
+    Config --> Logic
+    Logic --> TV
+    Content --> TV
+    Logic --> App
+    API["AlAdhan API"] --> TV
+    API --> App
 ```
 
-**The two branches are two deployable clients, not stages of one.** Each has its own files and host, and they aren't meant to be merged.
+Each app follows the same steps:
 
-1. **Fetch.** A client requests a month or a year of times for the masjid's coordinates.
-2. **Validate and compact.** `Logic.compactDay` checks each day (format, time order, consistent UTC offsets) and keeps only the fields needed. One bad day rejects its whole month.
-3. **Store.** Valid days go into `localStorage`, so later visits can draw without waiting for the network.
+1. **Fetch** a month or a year of prayer times for the masjid's coordinates from the [AlAdhan API](https://aladhan.com/prayer-times-api), straight from the browser.
+2. **Validate and compact.** `Logic.compactDay` checks each day (format, time order, consistent UTC offsets) and keeps only what's needed. One bad day rejects its whole month.
+3. **Store** the valid days in `localStorage`, so later visits can draw without waiting for the network.
 4. **Compute.** `Logic.compute(utc, days)` takes an instant and the stored days, and returns the full state: the current phase, what comes next, the local date and the Hijri date.
-5. **Render.** Each client draws that state in its own way.
-
-## Engineering decisions
-
-### One source of truth for the rules
-
-The phone app has no copy of the shared rules. It loads `logic.js` from the TV site at runtime and reads it again when someone returns to the app, so a change to the iqamah rule or Hijri date offset reaches both clients from one edit.
-
-The trade-off is a dependency between two deployments. The service worker limits it by keeping a saved copy of `logic.js`. If the file has never loaded, the app shows its "unavailable" message and retries.
-
-### Time without the device's time zone
-
-The TV's browser is from 2019, so its built-in time-zone data can't be relied on if Newfoundland's daylight-saving rules change. Both clients instead use the device's UTC time plus the UTC offset AlAdhan returns with each day's times.
-
-Daylight saving is detected by comparing the offsets of neighbouring days, so no changeover dates are hard-coded. The only assumption is that clocks change at 02:00. It also means a phone in another time zone still shows Corner Brook time.
-
-### A pure core
-
-`logic.js` never touches the DOM, network, storage or system clock: the current instant is an argument. Any moment can therefore be reproduced exactly, including clock changes, Fridays and month boundaries.
-
-### Building for a weak, dated TV browser
-
-The target is a 2020 LG TV whose browser engine is Chrome 79.
-
-- The code sticks to ES5 syntax and avoids newer CSS.
-- The dial's static parts redraw only when the day, prayer window or theme changes. The rest updates once a minute, apart from a small seconds marker.
-- The year chart is painted to a canvas once a day per theme, then moved as a flat image.
-- Poster animations are limited to `transform` and `opacity` on a small number of layers.
-
-### Running unattended
-
-- The page never reloads during a prayer, the khutbah, or the countdown to iqamah.
-- Before reloading, it checks that the site is reachable, so a network outage can't leave the TV on a browser error page.
-- The render loop schedules its next tick in a `finally` block, so one error can't stop the clock.
-
-### Offline caching by type of resource
-
-| Resource | Strategy |
-|---|---|
-| The page | Network first; the saved copy after 3 seconds on a weak signal, or immediately when offline |
-| Prayer times and `logic.js` | Network first, then the saved copy |
-| Fonts, logos, moon images | Saved copy first, refreshed in the background |
-
-### Sharing without dependencies
-
-Shared images are drawn with Canvas in the browser, so nothing is uploaded to a server. When several images are saved together, a small built-in ZIP writer (stored entries with CRC-32) packages them without a library.
+5. **Draw.** Each app shows that state in its own way.
 
 ## Project structure
 
-### `general`: phone app
-
 ```text
-├── index.html              The whole app: markup, styles, data layer and UI
-├── sw.js                   Service worker: offline caching
-├── manifest.webmanifest    Install metadata
-├── assets/                 Fonts and logos
-├── icons/                  App icons and favicon
-├── moon/                   30 moon-phase images, with sources in SOURCE.txt
-└── docs/screenshots/       Images used in this README
+├── core/                    Shared by both apps. ES5 only (the TV loads it)
+│   ├── config.js            Every masjid setting: AlAdhan query, iqamah/khutbah/salah rules, Hijri offset, DST
+│   ├── logic.js             The prayer rules: pure functions, no DOM, network, storage or clock
+│   └── content.js           Notices for the TV: ahadith, ayat and donation posters, with sources
+├── webapp/                  Served at /app/
+│   ├── index.html           The whole app: markup, styles and scripts
+│   ├── sw.js                Service worker (offline), scope /app/
+│   ├── manifest.webmanifest Install metadata
+│   └── assets/ icons/ moon/ Fonts, logos, app icons, moon-phase images (sources in moon/SOURCE.txt)
+├── tv/                      Served at /tv/. ES5 only
+│   ├── index.html           Page skeleton
+│   ├── screen.js            Drawing, data loading, notice rotation, safe reloads
+│   ├── style.css            Layout and animation
+│   ├── posters.js           Animated donation posters (generated)
+│   ├── version.txt          Replaced at build time; a change makes the TV reload
+│   ├── assets/              Fonts and logos
+│   └── dev/debug.js         Testing panel; never in the build
+├── functions/index.js       Cloudflare Pages Function: the device router for /
+├── scripts/build.mjs        Builds dist/ (see Build)
+├── tests/                   Node tests for the rules, settings and router; never in the build
+└── docs/screenshots/        Images for this README
 ```
 
-### `main`: TV display
+## Where to make a change
 
-```text
-├── index.html              Page skeleton
-├── logic.js                Shared prayer rules, validation and tunable constants
-├── screen.js               Rendering, data loading, notice rotation and reloads
-├── content.js              Notices, with sources and display conditions
-├── posters.js              Animated donation posters (generated file)
-├── style.css               Layout and animation
-├── debug.js                Testing panel, active only with ?debug
-├── version.txt             Release marker that tells the TV to reload
-└── assets/                 Fonts and logos
-```
+| To change | Edit |
+|---|---|
+| Iqamah, khutbah, salah or adhkar timings, the Hijri offset, the location or the calculation method | `core/config.js` |
+| How prayer times are worked out | `core/logic.js` |
+| Notices on the TV | `core/content.js` |
+| The web app's look or behaviour | `webapp/index.html` |
+| Which files the web app keeps offline | `webapp/sw.js` (then bump `CACHE`) |
+| The TV's look or behaviour | `tv/screen.js`, `tv/style.css`, `tv/index.html` |
+| Which devices count as a TV | `TV_AGENTS` in `functions/index.js` |
+
+After changing anything in `core/`, run `node --test`.
+
+**ES5 only in `core/` and `tv/`.** The masjid's TV runs a 2019 browser engine (Chrome 79). Use `var` and `function`: no arrow functions, `const`/`let`, template literals, classes, spread, `?.`, `??` or `import`/`export`. Load files with classic `<script>` tags. The build checks this and fails if newer syntax appears. `webapp/` may use modern JavaScript, because the TV never loads it.
+
+**Adding a TV.** Add a regular expression to `TV_AGENTS` in `functions/index.js` and a matching case in `tests/router.test.mjs`. Keep it specific: plain `Tizen`, for example, also matches Samsung phones and watches.
 
 ## Running locally
 
-You need Git, a modern browser, an internet connection and any static file server. These examples use Python 3. There is nothing to install or build.
-
-**Phone app**
+You need Node.js 22 or newer and an internet connection; the apps fetch times from AlAdhan.
 
 ```bash
-git clone -b general https://github.com/alshodary/sabeelcornerbrook.git
+git clone https://github.com/alshodary/sabeelcornerbrook.git
 cd sabeelcornerbrook
-python -m http.server 8000
+node scripts/build.mjs
+npx wrangler pages dev dist
 ```
 
-Open <http://localhost:8000>. Use your browser's device emulation for the intended layout; on a desktop, the app first suggests opening it on a phone. Even when run locally, the app loads `logic.js` from the live TV site.
-
-**TV display**
-
-From the same clone, check out `main` in a second folder:
+Open <http://localhost:8788>. Wrangler (Cloudflare's local server, fetched by `npx` on first use) runs the router too. Check the router with a pretend device:
 
 ```bash
-git worktree add ../sabeel-tv main
-cd ../sabeel-tv
-python -m http.server 8001
+curl -sI -A "Mozilla/5.0 (Web0S; Linux/SmartTV)" http://localhost:8788/   # Location: /tv/
+curl -sI -A "Mozilla/5.0 (iPhone)" http://localhost:8788/                 # Location: /app/
 ```
 
-Open <http://localhost:8001> in a window of about 1920×1080. These URL parameters help with testing:
+Useful URL parameters:
 
-| Parameter | Effect |
+| Address | Effect |
 |---|---|
-| `?now=2026-12-18T12:40:00-03:30` | Shows the screen as of that moment (here, during a Friday khutbah) |
-| `?view=year` | Holds the year view |
-| `?debug` | Opens a panel for jumping to prayers and dates |
+| `/?device=tv` or `/?device=app` | Choose the app instead of letting the router guess |
+| `/tv/?now=2026-12-18T12:40:00-03:30` | Show the TV as of that moment (here, during a Friday khutbah) |
+| `/tv/?view=year` | Hold the TV's year view |
+| `/tv/?nav=1` | Show a small link from the TV to the web app |
 
-## Configuration
-
-**No environment variables, API keys or secrets are needed.** AlAdhan is called without authentication.
-
-The masjid's rules are constants at the top of `logic.js` on `main`:
-
-| Constant | Purpose |
-|---|---|
-| `HIJRI_OFFSET` | Shifts the Hijri date when the community starts a month on a different day |
-| `SALAH_MINUTES`, `JUMUAH_SALAH_MINUTES` | How long the TV shows "salah in progress" |
-| `KHUTBAH_MINUTES`, `ADHKAR_MINUTES` | Length of the khutbah and remembrance screens |
-| `ISHA_IQAMAH_EARLIEST` | Earliest allowed iqamah for Isha |
-| `DST_CHANGE_HOUR` | Local hour at which clocks change |
-
-The coordinates and calculation method are in the `PARAMS` constant, in `screen.js` on `main` and `index.html` on `general`. Adapting the project to another masjid means changing both, along with the iqamah and khutbah rules in `logic.js`.
-
-## Deployment
-
-| Branch | Host | URL |
-|---|---|---|
-| `general` | Cloudflare Pages | <https://sabeelcornerbrook.pages.dev/> |
-| `main` | Netlify | <https://sabeelcornerbrook.netlify.app/> |
-
-Each host serves its branch's files as they are. Host settings live in the Cloudflare and Netlify dashboards; this repository has no deployment configuration or CI pipeline.
-
-Release notes for maintainers:
-
-- **TV:** change `version.txt` with each release. A running TV checks it every 30 minutes and reloads at the next safe moment.
-- **Phone app:** change `CACHE` in `sw.js` when the list of files saved at install changes.
-- **`logic.js`:** changes on `main` also reach the phone app, so its exported functions must stay compatible.
+**TV testing panel.** `/tv/?debug` loads `tv/dev/debug.js`, which isn't in the build. Serve the repository itself instead of `dist/` (for example `python -m http.server`) and open `/tv/?debug`.
 
 ## Testing
 
-There is no automated test suite in this repository yet. Testing is manual, using the URL parameters above.
-
-Because `logic.js` also exports a CommonJS module, its rules can be checked from Node.js without a browser. From a checkout of `main`:
-
 ```bash
-node -e "const L = require('./logic.js'); console.log(L.iqamahMinutes(14 * 60 + 26) / 60)"
+node --test
 ```
 
-This prints `14.75`: an adhan at 2:26 PM gives an iqamah at 2:45 PM, the first quarter hour at least five minutes later.
+This runs every `*.test.*` file in `tests/` with Node's built-in test runner:
 
-## Known limitations
+| File | Checks |
+|---|---|
+| `logic-check.test.js` | The rules against 15 real AlAdhan days (`days.json`): iqamah times, the Isha floor, Friday and the khutbah in both time zones, the March and November clock changes, the Hijri date turning at Maghrib, refusing damaged data |
+| `config.test.js` | The AlAdhan query built from `config.js`, the Hijri offset at 0, +1 and −1, and that no other file keeps its own copy of a setting |
+| `router.test.mjs` | Phones, tablets, computers, search engines, empty and unknown agents go to `/app/`; LG (including the masjid TV's own agent), Samsung, Sony, Fire TV, HbbTV and Chromecast go to `/tv/`; overrides; no open redirects |
 
-- The phone app's `index.html` is generated from a source file that isn't in this repository, so the published file is dense and holds the styles and scripts inline.
-- The phone app never removes old days from `localStorage`.
-- The location and masjid rules are constants, so one deployment serves one masjid.
+The apps themselves have no automated UI tests in this repository. Check them in a browser with the URL parameters above.
+
+## Build
+
+`node scripts/build.mjs` uses only Node's built-in modules and writes `dist/`, which is never committed:
+
+| In `dist/` | From |
+|---|---|
+| `app/`, `tv/`, `core/` | `webapp/`, `tv/`, `core/`, without `dev/` folders or dotfiles |
+| `tv/version.txt` | A hash of `core/` and `tv/`. Any change to either makes running TVs reload at the next safe moment |
+| `_routes.json` | Runs the router only for `/`; everything else is served as static files |
+| `robots.txt` | Allows all crawlers. `/app/` is the canonical, indexable page; `/tv/` is `noindex` |
+| `sw.js` | The self-removing service worker (below) |
+
+The build fails with a message if a required file is missing, or if the code the TV loads uses newer syntax than ES5. That check skips comments and strings; it is a quick safety net, not a parser. A failed build can leave a partial `dist/`, so rebuild before serving it.
+
+**Why `dist/sw.js` stays.** Before the move to `/app/`, the web app's service worker lived at `/sw.js` and controlled the whole site. On phones that installed it, it would keep serving the old cached page at `/`, past the router. Browsers check that address for updates, so the build puts a replacement there. It deletes the old caches, unregisters itself and reloads the page. Keep it permanently: it costs nothing, and some phones may not visit for months.
+
+## Deployment
+
+The site is hosted on **Cloudflare Pages** from the `main` branch, with these build settings:
+
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Build command | `node scripts/build.mjs` |
+| Build output directory | `dist` |
+| Root directory | the repository root, so `functions/` is found |
+
+Every push to `main` builds and deploys. Cloudflare keeps earlier deployments, so a bad release can be rolled back from its dashboard.
+
+| Branch | Holds |
+|---|---|
+| `main` | This project |
+| `tv` | The TV display before the restructure, kept for reference |
+| `webapp` | The web app before the restructure, kept for reference |
+
+## Engineering decisions
+
+### One copy of every rule and setting
+
+Before the restructure, the AlAdhan query existed twice and the web app loaded the TV's `logic.js` from another domain. Now both apps load `core/` from the same site, and a test fails if any other file keeps its own copy of a setting. `logic.js` reads `config.js` each time it needs a value, so when someone returns to the app, a newly loaded `config.js` (for example a changed Hijri offset) takes effect without a page reload.
+
+### Time without the device's time zone
+
+The TV's browser has 2019 time-zone data, which would be wrong if Newfoundland changed its daylight-saving rules. Both apps instead use the device's UTC time plus the UTC offset AlAdhan returns with each day. Daylight saving is detected by comparing neighbouring days' offsets, so no changeover dates are written into the code; the only assumption is that clocks change at 02:00. A phone in another time zone still shows Corner Brook time.
+
+### A pure core
+
+`logic.js` never touches the DOM, network, storage or clock: the current instant is an argument. Any moment can be reproduced exactly in a test, including clock changes, Fridays and month boundaries.
+
+### Routing on the server, not in the page
+
+Only the router at `/` runs any code on Cloudflare. It answers with a `302` to one of two fixed paths, marked `Cache-Control: no-store` and `Vary: User-Agent` so no cache serves one device's answer to another. Search engines are sent to `/app/` like any phone.
+
+### Offline without serving bad data
+
+The web app's service worker keeps the last good copy of each file. It saves only successful answers, and for scripts only real JavaScript, so a 404, an error page or HTML in place of `logic.js` never replaces a working copy.
+
+| Resource | Strategy |
+|---|---|
+| The page | Network first; the saved copy after 3 seconds on a weak signal, or at once offline |
+| Prayer times and `/core/` | Network first, then the last good copy |
+| Fonts, logos, moon images | Saved copy first, refreshed in the background |
+
+### Built for a weak TV
+
+- The dial's static parts redraw only when the day, prayer window or theme changes; the rest updates once a minute, apart from a small seconds marker.
+- The year chart is painted to a canvas once a day, then moved as a flat image.
+- Poster animations use only `transform` and `opacity`, on few layers.
+- The page never reloads during a prayer, the khutbah or the countdown to iqamah, and checks the site is reachable before reloading, so an outage can't leave the TV on an error page.
 
 ## Credits and licence
 
 | Material | Source |
 |---|---|
 | Prayer times and Hijri dates | [AlAdhan](https://aladhan.com/) |
-| Moon images | [NASA's Scientific Visualization Studio](https://svs.gsfc.nasa.gov/5415); details in `moon/SOURCE.txt` |
+| Moon images | [NASA's Scientific Visualization Studio](https://svs.gsfc.nasa.gov/5415); details in `webapp/moon/SOURCE.txt` |
 | Fonts | [Jost](https://github.com/indestructible-type/Jost), [Amiri](https://github.com/aliftype/amiri), [Aref Ruqaa](https://github.com/alif-type/aref-ruqaa) and [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant), under the SIL Open Font License |
 | Donation icon on the TV | [Phosphor Icons](https://phosphoricons.com), MIT licence |
-| Qur'an and hadith texts on the TV | Cited with each notice in `content.js` |
+| Qur'an and hadith texts on the TV | Cited with each notice in `core/content.js` |
 
 No licence has been chosen for this project's own code, so default copyright applies. The Sabeel name and logo belong to the organization and are not offered for reuse.
